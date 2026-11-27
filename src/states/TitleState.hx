@@ -8,6 +8,8 @@ import flixel.util.FlxAxes;
 import flixel.util.FlxTimer;
 import ui.DialogueBox;
 import ui.TextButton;
+import ui.UIHelper;
+import utils.GameData;
 
 class TitleState extends FlxState
 {
@@ -15,8 +17,15 @@ class TitleState extends FlxState
 	private var foreground:FlxSprite;
 	private var dialogueBox:DialogueBox;
 	private var bgIndex:Int = 0;
+	private var initialDialogue:Null<String>;
 
 	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
+
+	public function new(?initialDialogue:String)
+	{
+		super();
+		this.initialDialogue = initialDialogue;
+	}
 
 	override public function create():Void
 	{
@@ -43,35 +52,43 @@ class TitleState extends FlxState
 		createMenuButtons();
 		createVersionLabel();
 
-		// Must be added LAST so it renders on top of all buttons
 		dialogueBox = new DialogueBox();
 		add(dialogueBox);
+
+		if (initialDialogue == "data-cleared")
+		{
+			dialogueBox.start([
+				{
+					text: "* Your save data has been cleared.",
+					delay: 0.025 + (1 / 30)
+				}
+			]);
+		}
 	}
 
 	private function createMenuButtons():Void
 	{
-		var wins:Int = FlxG.save.data.wins != null ? FlxG.save.data.wins : 0;
-		var secretUnlocked:Bool = wins >= 10;
+		var secretUnlocked:Bool = GameData.wins >= 10;
 
 		var items:Array<{label:String, callback:() -> Void, ?enabled:Bool}> = [
 			{
 				label: "Choose Your Fight",
 				callback: () -> {
-					playSelect();
+					UIHelper.playSelect();
 					FlxG.switchState(() -> new FightSelectState());
 				}
 			},
 			{
 				label: "Settings",
 				callback: () -> {
-					playSelect();
+					UIHelper.playSelect();
 					FlxG.switchState(() -> new SettingsState());
 				}
 			},
 			{
 				label: "Credits",
 				callback: () -> {
-					playSelect();
+					UIHelper.playSelect();
 					FlxG.switchState(() -> new CreditsState());
 				}
 			},
@@ -79,7 +96,8 @@ class TitleState extends FlxState
 			{
 				label: "Leaderboard",
 				callback: () -> {
-					playSelect();
+					UIHelper.playSelect();
+					FlxG.switchState(() -> new LeaderboardState());
 				}
 			},
 			#end
@@ -88,7 +106,7 @@ class TitleState extends FlxState
 				callback: () -> {
 					if (secretUnlocked)
 					{
-						playSelect();
+						UIHelper.playSelect();
 						FlxG.switchState(() -> new WalkingState("dog-room"));
 					}
 					else
@@ -127,7 +145,7 @@ class TitleState extends FlxState
 		for (i in 0...items.length)
 		{
 			var isEnabled:Bool = items[i].enabled != null ? items[i].enabled : true;
-			var btn = new TextButton(0, startY + (i * spacing), items[i].label, 16, FONT_MAIN, () -> {
+			var btn = new TextButton(0, startY + (i * spacing), items[i].label, 16, UIHelper.FONT, () -> {
 				if (dialogueBox.isActive)
 					return;
 
@@ -138,12 +156,6 @@ class TitleState extends FlxState
 		}
 	}
 
-	private function playSelect():Void
-	{
-		var sfx = FlxG.sound.play("assets/sounds/select.ogg");
-		sfx.persist = true;
-	}
-
 	private function createVersionLabel():Void
 	{
 		var versionString:String = "v2.0";
@@ -152,12 +164,9 @@ class TitleState extends FlxState
 		#end
 
 		var versionText = new FlxText(10, 10, 620, versionString, 16);
-		versionText.font = FONT_MAIN;
 		versionText.color = 0xFF808080;
 		versionText.alignment = FlxTextAlign.RIGHT;
-		versionText.antialiasing = false;
-		versionText.textField.antiAliasType = openfl.text.AntiAliasType.NORMAL;
-		versionText.textField.sharpness = 400;
+		UIHelper.stylePixelText(versionText);
 		add(versionText);
 	}
 

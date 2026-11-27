@@ -7,7 +7,7 @@ import states.TitleState;
 import states.FightSelectState;
 import states.SettingsState;
 import states.StatsState;
-// import states.LeaderboardState;
+import states.LeaderboardState;
 
 class MusicManager
 {
@@ -45,8 +45,8 @@ class MusicManager
 			|| Std.isOfType(state, CreditsState)
 			|| Std.isOfType(state, SettingsState)
 			|| Std.isOfType(state, StatsState)
-			|| Std.isOfType(state, FightSelectState);
-			// || Std.isOfType(state, LeaderboardState)
+			|| Std.isOfType(state, FightSelectState)
+			|| Std.isOfType(state, LeaderboardState);
 	}
 
 	public static function playMenuTheme(volume:Float = 1.0):Void

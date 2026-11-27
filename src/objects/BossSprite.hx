@@ -1,0 +1,150 @@
+package objects;
+
+import flixel.FlxSprite;
+
+enum BossAnimState
+{
+	IDLE;
+	LAUGH;
+	HURT;
+}
+
+class BossSprite extends FlxSprite
+{
+	public var bossId:String;
+	public var animState:BossAnimState = IDLE;
+	public var anchorCenterX:Float = 555;
+	public var anchorBottomY:Float = 285;
+
+	private var idleFrames:Int = 4;
+	private var laughFrames:Int = 2;
+	private var hurtFrames:Int = 1;
+
+	private var frameIndex:Int = 1;
+	private var animTimer:Float = 0;
+	private var stateDurationTimer:Float = 0;
+	private var loadedKey:String = "";
+
+	public function new(bossId:String, anchorCenterX:Float = 555, anchorBottomY:Float = 285)
+	{
+		super();
+		this.bossId = bossId;
+		this.anchorCenterX = anchorCenterX;
+		this.anchorBottomY = anchorBottomY;
+		configureFrameCounts();
+		playIdle();
+	}
+
+	private function configureFrameCounts():Void
+	{
+		switch (bossId)
+		{
+			case "jevil":
+				idleFrames = 8;
+				laughFrames = 4;
+				hurtFrames = 1;
+			case "king":
+				idleFrames = 5;
+				laughFrames = 2;
+				hurtFrames = 1;
+			case "queen":
+				idleFrames = 4;
+				laughFrames = 4;
+				hurtFrames = 4;
+			default:
+				idleFrames = 1;
+				laughFrames = 1;
+				hurtFrames = 1;
+		}
+	}
+
+	public function playIdle():Void
+	{
+		animState = IDLE;
+		frameIndex = 1;
+		animTimer = 0;
+		stateDurationTimer = 0;
+		refreshFrame();
+	}
+
+	public function playLaugh(duration:Float = 1.2):Void
+	{
+		animState = LAUGH;
+		frameIndex = 1;
+		animTimer = 0;
+		stateDurationTimer = duration;
+		refreshFrame();
+	}
+
+	public function playHurt(duration:Float = 0.6):Void
+	{
+		animState = HURT;
+		frameIndex = 1;
+		animTimer = 0;
+		stateDurationTimer = duration;
+		refreshFrame();
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+
+		if (stateDurationTimer > 0)
+		{
+			stateDurationTimer -= elapsed;
+			if (stateDurationTimer <= 0)
+			{
+				playIdle();
+				return;
+			}
+		}
+
+		var frameDelay:Float = (animState == IDLE) ? 0.14 : 0.1;
+		animTimer += elapsed;
+		if (animTimer >= frameDelay)
+		{
+			animTimer -= frameDelay;
+			var maxFrames:Int = getMaxFramesForState();
+			if (maxFrames > 1)
+			{
+				frameIndex = (frameIndex % maxFrames) + 1;
+				refreshFrame();
+			}
+		}
+	}
+
+	private function getMaxFramesForState():Int
+	{
+		return switch (animState)
+		{
+			case IDLE: idleFrames;
+			case LAUGH: laughFrames;
+			case HURT: hurtFrames;
+		};
+	}
+
+	private function refreshFrame():Void
+	{
+		var path:String = switch (animState)
+		{
+			case IDLE:
+				'assets/costumes/enemies/battle/${bossId}/idle${frameIndex}.png';
+			case LAUGH:
+				'assets/costumes/enemies/battle/${bossId}/laugh${frameIndex}.png';
+			case HURT:
+				(hurtFrames == 1)
+					? 'assets/costumes/enemies/battle/${bossId}/hurt.png'
+					: 'assets/costumes/enemies/battle/${bossId}/hurt${frameIndex}.png';
+		};
+
+		if (path != loadedKey)
+		{
+			loadedKey = path;
+			loadGraphic(path);
+			updateHitbox();
+		}
+
+		x = anchorCenterX - (width * 0.5);
+		y = anchorBottomY - height;
+	}
+}

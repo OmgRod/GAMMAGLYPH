@@ -1,0 +1,268 @@
+name: Build GAMMAGLYPH
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib run lime setup
+
+      - name: Compile Windows Build
+        run: lime build windows
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: export/windows/bin/
+          if-no-files-found: error
+
+  build-macos:
+    name: macOS (No CodeSign)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib run lime setup
+
+      - name: Compile macOS Build
+        run: lime build mac -nosign
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build
+          path: export/mac/bin/
+          if-no-files-found: error
+
+  build-linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libglu1-mesa-dev g++-multilib gcc-multilib libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib run lime setup
+
+      - name: Compile Linux Build
+        run: lime build linux
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: export/linux/bin/
+          if-no-files-found: error
+
+  build-html5:
+    name: HTML5 (Standard)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib run lime setup
+
+      - name: Compile HTML5 Build
+        run: lime build html5
+
+      - name: Upload HTML5 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: html5-standard-build
+          path: export/html5/bin/
+          if-no-files-found: error
+
+  build-html5-newgrounds:
+    name: HTML5 (Newgrounds)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib run lime setup
+
+      - name: Compile HTML5 Newgrounds Build
+        run: lime build html5 -D NEWGROUNDS_ON
+
+      - name: Upload HTML5 Newgrounds Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: html5-newgrounds-build
+          path: export/html5/bin/
+          if-no-files-found: error
+
+  build-android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Compatible Android NDK
+        run: |
+          sdkmanager --install "ndk;21.4.7075529" "cmake;3.10.2.4988404" "build-tools;33.0.1" "platforms;android-33"
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib run lime setup
+
+      - name: Configure Lime for Android
+        env:
+          ANDROID_SDK_PATH: ${{ env.ANDROID_HOME }}
+        run: |
+          lime config ANDROID_SDK "$ANDROID_HOME"
+          lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/21.4.7075529"
+          lime config ANDROID_SETUP true
+          lime config
+
+      - name: Compile Android Build
+        env:
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_HOME }}/ndk/21.4.7075529
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/21.4.7075529
+        run: lime build android -D ANDROID_SETUP
+
+      - name: Upload Android Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: export/android/bin/app/build/outputs/apk/
+          if-no-files-found: warn
+
+  build-ios:
+    name: iOS (No CodeSign)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelibs
+        run: |
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.2 --quiet
+          haxelib install flixel-ui 2.6.5 --quiet
+          haxelib install newgrounds 2.0.3 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib run lime setup
+
+      - name: Compile iOS Project
+        run: lime build ios -nosign -D no-signing
+
+      - name: Upload iOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: export/ios/
+          if-no-files-found: error

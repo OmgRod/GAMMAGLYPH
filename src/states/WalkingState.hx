@@ -1,12 +1,15 @@
 package states;
 
+import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
-import flixel.tweens.FlxEase;
-import flixel.tweens.FlxTween;
-import flixel.util.FlxTimer;
 import objects.Kris;
+import rooms.DogRoom;
+import rooms.PreKingRoom;
+import rooms.JevilRoom;
+import rooms.QueenRoom;
+import rooms.RoomController;
 import ui.DialogueBox;
 #if DEBUG_MAP
 import flixel.group.FlxGroup;
@@ -15,7 +18,7 @@ import flixel.util.FlxColor;
 import openfl.system.System;
 #end
 #if NEWGROUNDS_ON
-import io.newgrounds.NG;
+import utils.NewgroundsHelper;
 #end
 
 typedef SpecialHitboxConfig =
@@ -44,12 +47,12 @@ typedef RoomConfig =
 	var spawnY:Float;
 	var roomScale:Float;
 	var specialHitboxes:Array<SpecialHitboxConfig>;
+	var ?controller:RoomController;
 }
 
 class WalkingState extends FlxState
 {
 	public static var canWalk:Bool = false;
-	public static var ralseiKingSpoken:Bool = false;
 
 	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
 	private static inline var WALK_SPEED:Float = 150;
@@ -57,24 +60,20 @@ class WalkingState extends FlxState
 	private static inline var HITBOX_ALPHA:Float = 0.45;
 
 	public var currentRoomId:String;
+	public var kris:Kris;
+	public var dialogueBox:DialogueBox;
 
 	private var rooms:Array<RoomConfig>;
 	private var activeRoom:RoomConfig;
-	private var roomScale:Float = 1.0;
+	private var activeController:RoomController;
+	public var roomScale:Float = 1.0;
 
-	private var playerX:Float = 0;
-	private var playerY:Float = 0;
+	public var playerX:Float = 0;
+	public var playerY:Float = 0;
 
 	private var roomBg:FlxSprite;
 	private var roomHitboxes:FlxSprite;
 	private var specialHitboxInstances:Array<SpecialHitboxInstance> = [];
-	private var kingSprite:FlxSprite;
-	private var kingOffsetX:Float = 0;
-	private var kingOffsetY:Float = 0;
-	private var kris:Kris;
-	private var dialogueBox:DialogueBox;
-	private var cutsceneTimer:FlxTimer;
-	private var kingFadeTween:FlxTween;
 
 	#if DEBUG_MAP
 	private var debugVisible:Bool = true;
@@ -92,6 +91,11 @@ class WalkingState extends FlxState
 
 	private function initRooms():Void
 	{
+		var dogRoomController = new DogRoom();
+		var preKingController = new PreKingRoom();
+		var jevilController = new JevilRoom();
+		var queenController = new QueenRoom();
+
 		rooms = [
 			{
 				id: "dog-room",
@@ -102,15 +106,12 @@ class WalkingState extends FlxState
 				spawnX: 305,
 				spawnY: 421,
 				roomScale: 1.0,
+				controller: dogRoomController,
 				specialHitboxes: [
 					{
 						id: "exit",
 						imagePath: "assets/costumes/map/dogRoomExit.png",
-						onTrigger: function()
-						{
-							stopRoomMusic();
-							FlxG.switchState(() -> new TitleState());
-						}
+						onTrigger: () -> DogRoom.onExitTrigger(this)
 					}
 				]
 			},
@@ -123,17 +124,12 @@ class WalkingState extends FlxState
 				spawnX: 120,
 				spawnY: 195,
 				roomScale: 1.0,
+				controller: preKingController,
 				specialHitboxes: [
 					{
 						id: "dialog",
 						imagePath: "assets/costumes/map/preKingTrigger.png",
-						onTrigger: function()
-						{
-							if (!ralseiKingSpoken)
-							{
-								startPreKingCutscene();
-							}
-						}
+						onTrigger: () -> preKingController.triggerCutscene(this)
 					}
 				]
 			},
@@ -143,9 +139,10 @@ class WalkingState extends FlxState
 				bgPath: "assets/costumes/map/jevil.png",
 				hitboxPath: "assets/costumes/map/jevilHitboxes.png",
 				musicPath: "assets/sounds/map/circus.ogg",
-				spawnX: 339,
-				spawnY: 476,
+				spawnX: 480,
+				spawnY: 425,
 				roomScale: 1.0,
+				controller: jevilController,
 				specialHitboxes: []
 			},
 			{
@@ -153,11 +150,19 @@ class WalkingState extends FlxState
 				worldType: "dark",
 				bgPath: "assets/costumes/map/queen.png",
 				hitboxPath: "assets/costumes/map/queenHitboxes.png",
-				musicPath: "assets/sounds/map/cyber.ogg",
+				musicPath: "assets/sounds/map/palace.ogg",
 				spawnX: 518,
 				spawnY: 180,
 				roomScale: 1.0,
-				specialHitboxes: []
+				controller: queenController,
+				specialHitboxes: [
+					{
+						id: "dialog",
+						imagePath: "assets/costumes/map/queenTrigger.png",
+                        onTrigger: () -> {}
+						// onTrigger: () -> queenController.triggerCutscene(this)
+					}
+				]
 			},
 			{
 				id: "spamton",
@@ -177,8 +182,7 @@ class WalkingState extends FlxState
 	{
 		super.create();
 
-		cutsceneTimer = new FlxTimer();
-		checkDogUnlock();
+		DogRoom.checkDogUnlock();
 
 		roomBg = new FlxSprite();
 		add(roomBg);
@@ -189,12 +193,6 @@ class WalkingState extends FlxState
 
 		kris = new Kris();
 		add(kris);
-
-		kingSprite = new FlxSprite();
-		kingSprite.loadGraphic("assets/costumes/map/king.png");
-		kingSprite.alpha = 0.0;
-		kingSprite.visible = false;
-		add(kingSprite);
 
 		dialogueBox = new DialogueBox();
 		add(dialogueBox);
@@ -214,8 +212,6 @@ class WalkingState extends FlxState
 		#if DEBUG_MAP
 		applyDebugVisibility();
 		#end
-
-		canWalk = true;
 	}
 
 	override public function update(elapsed:Float):Void
@@ -242,6 +238,11 @@ class WalkingState extends FlxState
 			kris.isWalking = false;
 		}
 
+		if (activeController != null)
+		{
+			activeController.onUpdate(this, elapsed);
+		}
+
 		super.update(elapsed);
 
 		syncRoomPositions();
@@ -263,21 +264,37 @@ class WalkingState extends FlxState
 
 	override public function destroy():Void
 	{
-		if (cutsceneTimer != null)
+		if (activeController != null)
 		{
-			cutsceneTimer.cancel();
-		}
-		if (kingFadeTween != null)
-		{
-			kingFadeTween.cancel();
+			activeController.onExit(this);
+			activeController = null;
 		}
 		clearSpecialHitboxes();
 		stopRoomMusic();
 		super.destroy();
 	}
 
+	public function insertAboveHitboxes(obj:FlxBasic):Void
+	{
+		var idx:Int = members.indexOf(kris);
+		if (idx < 0)
+		{
+			add(obj);
+		}
+		else
+		{
+			insert(idx, obj);
+		}
+	}
+
 	public function loadRoom(roomId:String):Void
 	{
+		if (activeController != null)
+		{
+			activeController.onExit(this);
+			activeController = null;
+		}
+
 		var found:RoomConfig = rooms[0];
 		for (r in rooms)
 		{
@@ -289,29 +306,23 @@ class WalkingState extends FlxState
 		}
 
 		activeRoom = found;
+		activeController = activeRoom.controller;
 		currentRoomId = activeRoom.id;
 		kris.worldType = activeRoom.worldType;
 		kris.resetPose();
 		roomScale = activeRoom.roomScale;
 
-		if (currentRoomId == "pre-king")
-		{
-			ralseiKingSpoken = false;
-			kingOffsetX = 0;
-			kingOffsetY = 0;
-			kingSprite.alpha = 0.0;
-			kingSprite.visible = true;
-		}
-		else
-		{
-			kingSprite.visible = false;
-			kingSprite.alpha = 0.0;
-		}
-
 		roomBg.loadGraphic(activeRoom.bgPath);
 		roomHitboxes.loadGraphic(activeRoom.hitboxPath);
 		roomHitboxes.alpha = 0.0;
 		buildSpecialHitboxes(activeRoom.specialHitboxes);
+
+		canWalk = true;
+
+		if (activeController != null)
+		{
+			activeController.onEnter(this);
+		}
 
 		respawnPlayer();
 		applyRoomScale();
@@ -322,152 +333,6 @@ class WalkingState extends FlxState
 
 		syncRoomPositions();
 		playRoomMusic(activeRoom.musicPath);
-	}
-
-	private function startPreKingCutscene():Void
-	{
-		canWalk = false;
-		ralseiKingSpoken = true;
-
-		dialogueBox.start([
-			{
-				text: "* Kris,<wait=0.3> we have finally reached the top!",
-				character: "ral",
-				mood: "normal",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* Beyond this point lies King...<wait=0.4> a foe of pure terror!",
-				character: "ral",
-				mood: "normal",
-				delay: 0.025 + (1 / 30)
-			}
-		], function()
-		{
-			kingOffsetX = 0;
-			kingOffsetY = 0;
-			kingSprite.visible = true;
-			kingSprite.alpha = 0.0;
-			FlxG.sound.play("assets/sounds/dramatic.ogg");
-
-			kingFadeTween = FlxTween.tween(kingSprite, {alpha: 1.0}, 3.5, {
-				ease: FlxEase.quadOut,
-				onComplete: function(_)
-				{
-					dialogueBox.start([
-						{
-							text: "* ...Wait,<wait=0.2> why is his intro sprite just a giant red question mark?",
-							character: "ral",
-							mood: "surprised1",
-							delay: 0.03 + (1 / 30)
-						},
-						{
-							text: "* Ummm...<wait=0.3> please pretend he looks intimidating!<wait=0.5><br>Here he comes!",
-							character: "ral",
-							mood: "surprised2",
-							delay: 0.025 + (1 / 30)
-						}
-					], function()
-					{
-						runMoveKingSequence(3);
-					});
-				}
-			});
-		});
-	}
-
-	private function runMoveKingSequence(stepsRemaining:Int):Void
-	{
-		if (stepsRemaining <= 0)
-		{
-			cutsceneTimer.start(1.0, function(_)
-			{
-				startKingPostMoveDialogue();
-			});
-			return;
-		}
-
-		var dx:Float = -kingSprite.x + kingOffsetX;
-		var dy:Float = -kingSprite.y + kingOffsetY;
-		var dist:Float = Math.sqrt(dx * dx + dy * dy);
-
-		cutsceneTimer.start(1.5, function(_)
-		{
-			if (dist > 0)
-			{
-				kingOffsetX += (dx / dist) * 25;
-				kingOffsetY += (dy / dist) * 25;
-				syncRoomPositions();
-			}
-			FlxG.sound.play("assets/sounds/attacks/impact.wav");
-			runMoveKingSequence(stepsRemaining - 1);
-		});
-	}
-
-	private function startKingPostMoveDialogue():Void
-	{
-		dialogueBox.start([
-			{
-				text: '* So... you must be the so-called<wait=0.5> "LIGHTERS"<wait=0.2>..?',
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* ...",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* Do not look at me like that.",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* Yes, I am a giant red question mark.",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* It is a... <wait=0.3> very intimidating fashion statement in the Dark World!",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* ...What do you mean it looks like a placeholder?!",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* Well..-",
-				character: "sus",
-				mood: "happy",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* SILENCE!",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			},
-			{
-				text: "* I WILL SHOW YOU JUST HOW GENUINE MY TERROR IS!",
-				character: "king",
-				mood: "q",
-				delay: 0.025 + (1 / 30)
-			}
-		], function()
-		{
-			FlxG.save.data.playerHealth = 90;
-			FlxG.save.flush();
-			stopRoomMusic();
-			// FlxG.switchState(() -> new BattleState("king"));
-		});
 	}
 
 	private function clearSpecialHitboxes():Void
@@ -542,17 +407,19 @@ class WalkingState extends FlxState
 		roomHitboxes.scale.set(roomScale, roomScale);
 		roomHitboxes.updateHitbox();
 
-		kingSprite.scale.set(roomScale, roomScale);
-		kingSprite.updateHitbox();
-
 		for (inst in specialHitboxInstances)
 		{
 			inst.sprite.scale.set(roomScale, roomScale);
 			inst.sprite.updateHitbox();
 		}
+
+		if (activeController != null)
+		{
+			activeController.onScale(this, roomScale);
+		}
 	}
 
-	private function playRoomMusic(musicPath:String):Void
+	public function playRoomMusic(musicPath:String):Void
 	{
 		stopRoomMusic();
 		if (musicPath != null && musicPath != "")
@@ -561,7 +428,7 @@ class WalkingState extends FlxState
 		}
 	}
 
-	private function stopRoomMusic():Void
+	public function stopRoomMusic():Void
 	{
 		if (FlxG.sound.music != null)
 		{
@@ -627,8 +494,10 @@ class WalkingState extends FlxState
 
 			if (hasPointer)
 			{
-				var dx:Float = pointerX - (FlxG.width / 2);
-				var dy:Float = pointerY - (FlxG.height / 2);
+				var krisCenterX:Float = (kris != null && kris.sprite != null) ? (kris.sprite.x + (kris.sprite.width * 0.5)) : (FlxG.width / 2);
+				var krisCenterY:Float = (kris != null && kris.sprite != null) ? (kris.sprite.y + (kris.sprite.height * 0.5)) : (FlxG.height / 2);
+				var dx:Float = pointerX - krisCenterX;
+				var dy:Float = pointerY - krisCenterY;
 				var dist:Float = Math.sqrt(dx * dx + dy * dy);
 
 				if (dist > TOUCH_DEADZONE)
@@ -665,29 +534,48 @@ class WalkingState extends FlxState
 
 			if (!noclip && FlxG.pixelPerfectOverlap(kris.hitbox, roomHitboxes))
 			{
+				#if NEWGROUNDS_ON
+				NewgroundsHelper.unlockMedal(94824);
+				#end
 				respawnPlayer();
 			}
 		}
 	}
 
-	private function syncRoomPositions():Void
+	public function syncRoomPositions():Void
 	{
 		var centerX:Float = FlxG.width / 2;
 		var centerY:Float = FlxG.height / 2;
 
-		roomBg.x = centerX - playerX;
-		roomBg.y = centerY - playerY;
+		if (currentRoomId == "jevil")
+		{
+			roomBg.x = (FlxG.width - roomBg.width) * 0.5;
+			roomBg.y = (FlxG.height - roomBg.height) * 0.5;
+			kris.useCenterLock = false;
+			kris.setPosition(
+				roomBg.x + playerX - (kris.sprite.width * 0.5),
+				roomBg.y + playerY - (kris.sprite.height * 0.5)
+			);
+		}
+		else
+		{
+			roomBg.x = centerX - playerX;
+			roomBg.y = centerY - playerY;
+			kris.useCenterLock = true;
+		}
 
 		roomHitboxes.x = roomBg.x;
 		roomHitboxes.y = roomBg.y;
-
-		kingSprite.x = roomBg.x + kingOffsetX;
-		kingSprite.y = roomBg.y + kingOffsetY;
 
 		for (inst in specialHitboxInstances)
 		{
 			inst.sprite.x = roomBg.x;
 			inst.sprite.y = roomBg.y;
+		}
+
+		if (activeController != null)
+		{
+			activeController.onSync(this, roomBg.x, roomBg.y, roomScale);
 		}
 	}
 
@@ -762,30 +650,4 @@ class WalkingState extends FlxState
 			'Press [C] to copy spawnX / spawnY / roomScale';
 	}
 	#end
-
-	private function checkDogUnlock():Void
-	{
-		var wins:Int = (FlxG.save.data.wins != null) ? FlxG.save.data.wins : 0;
-
-		if (wins >= 5)
-		{
-			FlxG.save.data.dogUnlocked = true;
-			FlxG.save.flush();
-			#if NEWGROUNDS_ON
-			if (NG.core != null && NG.core.medals != null)
-			{
-				var medal = NG.core.medals.get(91216);
-				if (medal != null && !medal.unlocked)
-				{
-					medal.sendUnlock();
-				}
-			}
-			#end
-		}
-		else
-		{
-			FlxG.save.data.dogUnlocked = false;
-			FlxG.save.flush();
-		}
-	}
 }

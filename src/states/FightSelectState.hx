@@ -6,6 +6,7 @@ import flixel.FlxState;
 import flixel.util.FlxAxes;
 import ui.BossButton;
 import ui.TextButton;
+import ui.UIHelper;
 import utils.GameData;
 
 typedef BossEntry = {
@@ -32,18 +33,12 @@ class FightSelectState extends FlxState
 
 		createBossButtons();
 
-		backBtn = new TextButton(0, 0, "Back", 16, FONT_MAIN, () -> {
-			playSelect();
-			FlxG.switchState(() -> new TitleState());
-		});
-		backBtn.screenCenter(FlxAxes.X);
-		backBtn.y = 460 - (backBtn.height / 2);
-		add(backBtn);
+		add(UIHelper.createBackButton(460, () -> FlxG.switchState(() -> new TitleState())));
 	}
 
 	private function createBossButtons():Void
 	{
-		var spoilersAllowed:Bool = FlxG.save.data.spoilersAllowed != null ? FlxG.save.data.spoilersAllowed : false;
+		var spoilersAllowed:Bool = GameData.spoilersAllowed;
 
 		var row1:Array<BossEntry> = [
 			{
@@ -51,7 +46,7 @@ class FightSelectState extends FlxState
 				label: "King",
 				spoiler: false,
 				onSelect: () -> {
-					playSelect();
+					UIHelper.playSelect();
 					setupFight(2800, "pre-king", "red", -250, -50, 120, true, "dark", 90);
 				}
 			},
@@ -60,7 +55,7 @@ class FightSelectState extends FlxState
 				label: "Queen",
 				spoiler: false,
 				onSelect: () -> {
-					playSelect();
+					UIHelper.playSelect();
 					setupFight(1510, "queen", "red", -100, -40, 100, true, "dark", 90);
 				}
 			},
@@ -90,7 +85,7 @@ class FightSelectState extends FlxState
 				label: "Jevil",
 				spoiler: false,
 				onSelect: () -> {
-					playSelect();
+					UIHelper.playSelect();
 					setupFight(3400, "jevil", "red", -200, -135, 120, false, "dark", 90);
 				}
 			},
@@ -171,22 +166,11 @@ class FightSelectState extends FlxState
 		GameData.playerHealth = playerHp;
 
 		trace('Starting fight in room "$room" vs HP $bossHp');
-		FlxG.switchState(() -> new WalkingState());
-	}
-
-	private function playSelect():Void
-	{
-		var sfx = FlxG.sound.play("assets/sounds/select.ogg");
-		sfx.persist = true;
+		FlxG.switchState(() -> new WalkingState(room));
 	}
 
 	private function playFail():Void
 	{
 		FlxG.sound.play("assets/sounds/fail.ogg");
-	}
-
-	override public function update(elapsed:Float):Void
-	{
-		super.update(elapsed);
 	}
 }

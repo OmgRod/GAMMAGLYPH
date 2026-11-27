@@ -16,6 +16,9 @@ class Kris extends FlxGroup
 	public var worldType:String = "dark";
 	public var lastDir:String = "down";
 	public var isWalking:Bool = false;
+	public var useCenterLock:Bool = true;
+	public var customX:Float = 0;
+	public var customY:Float = 0;
 
 	private var frame:Int = 0;
 	private var animTimer:Float = 0;
@@ -73,6 +76,16 @@ class Kris extends FlxGroup
 		hitbox.alpha = visible ? 0.55 : 0.0;
 	}
 
+	public function setPosition(newX:Float, newY:Float):Void
+	{
+		customX = newX;
+		customY = newY;
+		sprite.x = newX;
+		sprite.y = newY;
+		hitbox.x = sprite.x + (sprite.width - hitbox.width) / 2;
+		hitbox.y = sprite.y + (sprite.height - hitbox.height) / 2;
+	}
+
 	private function refreshCostume():Void
 	{
 		var frameNum:Int = 1 + (frame % 4);
@@ -86,8 +99,16 @@ class Kris extends FlxGroup
 			sprite.updateHitbox();
 		}
 
-		sprite.x = (FlxG.width - sprite.width) / 2;
-		sprite.y = (FlxG.height - sprite.height) / 2;
+		if (useCenterLock)
+		{
+			sprite.x = (FlxG.width - sprite.width) / 2;
+			sprite.y = (FlxG.height - sprite.height) / 2;
+		}
+		else
+		{
+			sprite.x = customX;
+			sprite.y = customY;
+		}
 
 		var targetW:Int = Std.int(Math.max(1, Math.round(sprite.width * HITBOX_SCALE)));
 		var targetH:Int = Std.int(Math.max(1, Math.round(sprite.height * HITBOX_SCALE)));

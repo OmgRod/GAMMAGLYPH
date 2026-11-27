@@ -26,6 +26,7 @@ private enum DialogueToken {
 class DialogueBox extends FlxGroup
 {
 	public var isActive(default, null):Bool = false;
+	public var isTop(default, null):Bool = false;
 
 	private var boxSprite:FlxSprite;
 	private var portraitSprite:FlxSprite;
@@ -92,6 +93,19 @@ class DialogueBox extends FlxGroup
 		start([{text: text, character: character, mood: mood, delay: delay}], onComplete);
 	}
 
+	public function setPositionTop(top:Bool):Void
+	{
+		isTop = top;
+		var offsetY:Float = isTop ? -260 : 0;
+		boxSprite.x = 0;
+		boxSprite.y = offsetY;
+		textObj.y = 325 + offsetY;
+		if (portraitSprite.visible)
+		{
+			portraitSprite.y = (365 + offsetY) - (portraitSprite.height / 2);
+		}
+	}
+
 	private function nextLine():Void
 	{
 		stepTimer.cancel();
@@ -110,6 +124,7 @@ class DialogueBox extends FlxGroup
 		textObj.text = "";
 
 		var hasPortrait:Bool = currentCharacter != "" && currentCharacter != "jok";
+		var offsetY:Float = isTop ? -260 : 0;
 
 		if (hasPortrait)
 		{
@@ -117,7 +132,7 @@ class DialogueBox extends FlxGroup
 			portraitSprite.loadGraphic('assets/costumes/dialog/$currentCharacter-$moodStr.png');
 			portraitSprite.updateHitbox();
 			portraitSprite.x = 100 - (portraitSprite.width / 2);
-			portraitSprite.y = 365 - (portraitSprite.height / 2);
+			portraitSprite.y = (365 + offsetY) - (portraitSprite.height / 2);
 			portraitSprite.visible = true;
 
 			textObj.x = 160;
@@ -129,6 +144,8 @@ class DialogueBox extends FlxGroup
 			textObj.x = 70;
 			textObj.fieldWidth = 500;
 		}
+
+		textObj.y = 325 + offsetY;
 
 		tokens = parseDialogue(line.text);
 		tokenIndex = 0;
