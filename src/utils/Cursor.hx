@@ -139,6 +139,6 @@ class Cursor
 		if (obj == null || !obj.visible)
 			return false;
 
-		return x >= obj.x && x <= obj.x + obj.width && y >= obj.y && y <= obj.y + obj.height;
+		return (x + 10) >= obj.x && x <= (obj.x + obj.width) && (y + 10) >= obj.y && y <= (obj.y + obj.height);
 	}
 }

@@ -29,8 +29,6 @@ class UIHelper
 				onClick();
 			}
 		});
-		btn.hitPaddingX = 35;
-		btn.hitPaddingY = 18;
 		btn.screenCenter(FlxAxes.X);
 		btn.y = y - (btn.height * 0.5);
 		return btn;

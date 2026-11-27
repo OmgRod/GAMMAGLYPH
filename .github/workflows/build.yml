@@ -89,7 +89,6 @@ jobs:
           name: macos-build
           path: |
             export/macos/bin/
-            export/mac/bin/
           if-no-files-found: error
 
   build-linux:

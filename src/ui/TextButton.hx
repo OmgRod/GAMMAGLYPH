@@ -12,8 +12,6 @@ class TextButton extends FlxText
 	public var defaultColor:FlxColor = FlxColor.WHITE;
 	public var hoverColor:FlxColor;
 	public var pressedColor:FlxColor;
-	public var hitPaddingX:Float = 20;
-	public var hitPaddingY:Float = 15;
 
 	private var isPressed:Bool = false;
 
@@ -47,36 +45,6 @@ class TextButton extends FlxText
 		this.color = enabled ? defaultColor : 0xFF777777;
 	}
 
-	public function isHovered(toleranceX:Float = 0, toleranceY:Float = 0):Bool
-	{
-		var totalPadX = hitPaddingX + toleranceX;
-		var totalPadY = hitPaddingY + toleranceY;
-
-		var curX = Cursor.x;
-		var curY = Cursor.y;
-		if (curX >= (x - totalPadX) && curX <= (x + width + totalPadX)
-			&& curY >= (y - totalPadY) && curY <= (y + height + totalPadY))
-		{
-			return true;
-		}
-
-		#if FLX_TOUCH
-		if (FlxG.touches != null)
-		{
-			for (touch in FlxG.touches.list)
-			{
-				if (touch.x >= (x - totalPadX) && touch.x <= (x + width + totalPadX)
-					&& touch.y >= (y - totalPadY) && touch.y <= (y + height + totalPadY))
-				{
-					return true;
-				}
-			}
-		}
-		#end
-
-		return false;
-	}
-
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
@@ -88,36 +56,32 @@ class TextButton extends FlxText
 			return;
 		}
 
-		var hovered:Bool = isHovered();
+		var hovered:Bool = Cursor.overlaps(this);
 
 		if (hovered)
 		{
-			if (Cursor.justPressed #if FLX_TOUCH || (FlxG.touches != null && FlxG.touches.justStarted().length > 0) #end)
+			if (Cursor.justPressed)
 			{
 				isPressed = true;
 			}
 
-			color = (isPressed && (Cursor.pressed #if FLX_TOUCH || (FlxG.touches != null && FlxG.touches.list.length > 0) #end)) ? pressedColor : hoverColor;
-		}
-		else
-		{
-			color = defaultColor;
-		}
+			color = (isPressed && Cursor.pressed) ? pressedColor : hoverColor;
 
-		var justReleasedAny = Cursor.justReleased #if FLX_TOUCH || (FlxG.touches != null && FlxG.touches.justReleased().length > 0) #end;
-		if (isPressed && justReleasedAny)
-		{
-			isPressed = false;
-			if (isHovered(15, 15))
+			if (isPressed && Cursor.justReleased)
 			{
+				isPressed = false;
 				if (onClick != null)
 				{
 					onClick();
 				}
 			}
 		}
+		else
+		{
+			color = defaultColor;
+		}
 
-		if (justReleasedAny)
+		if (Cursor.justReleased)
 		{
 			isPressed = false;
 		}
