@@ -242,14 +242,29 @@ jobs:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/21.4.7075529
         run: haxelib run lime build android -D ANDROID_SETUP
 
+      - name: Locate and Stage Android APK
+        run: |
+          APK_PATH=$(find export/android/bin/app/build/outputs/apk -name "*.apk" 2>/dev/null | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find export/android -name "*.apk" 2>/dev/null | head -n 1)
+          fi
+          if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
+            echo "Found APK at $APK_PATH"
+            mkdir -p export
+            cp "$APK_PATH" export/GAMMAGLYPH.apk
+            ls -lh export/GAMMAGLYPH.apk
+          else
+            echo "Error: No APK found!"
+            find export/android -maxdepth 6 || true
+            exit 1
+          fi
+
       - name: Upload Android Artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-build
-          path: |
-            export/android/bin/app/build/outputs/apk/
-            export/android/bin/
-          if-no-files-found: warn
+          path: export/GAMMAGLYPH.apk
+          if-no-files-found: error
 
   build-ios:
     name: iOS (No CodeSign)
