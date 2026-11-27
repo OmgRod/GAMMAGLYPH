@@ -10,12 +10,13 @@
 	
 	<set name="SWF_VERSION" value="11.8" />
 
-	<!-- <icon path="assets/icons/icon16.png" size="16" />
+	<icon path="assets/icons/icon16.png" size="16" />
 	<icon path="assets/icons/icon32.png" size="32" />
 	<icon path="assets/icons/icon48.png" size="48" />
 	<icon path="assets/icons/icon64.png" size="64" />
 	<icon path="assets/icons/icon128.png" size="128" />
-	<icon path="assets/icons/icon256.png" size="256" /> -->
+	<icon path="assets/icons/icon256.png" size="256" />
+	<icon path="assets/icons/icon512.png" size="512" />
 	
 	<window width="640" height="480" fps="30" background="#000000" hardware="true" vsync="false" />
 
@@ -37,7 +38,8 @@
 	
 	<set name="BUILD_DIR" value="export" />
 	<source path="src" />
-	<assets path="assets" />
+	<assets path="assets" exclude="icons|medals" />
+	<assets path="assets/medals" if="NEWGROUNDS_ON" />
 	
 	<!-- _______________________________ Libraries ______________________________ -->
 
