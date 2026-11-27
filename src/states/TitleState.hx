@@ -89,7 +89,7 @@ class TitleState extends FlxState
 					if (secretUnlocked)
 					{
 						playSelect();
-						// take you to the dog room
+						FlxG.switchState(() -> new WalkingState("dog-room"));
 					}
 					else
 					{

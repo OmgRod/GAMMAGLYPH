@@ -1,0 +1,7 @@
+{
+    "haxe.executable": "C:\\Users\\OmgRod\\scoop\\shims\\haxe.exe",
+    "haxe.configurations": [
+        [".vscode/build.hxml"]
+    ],
+    "lime.projectFile": "project.xml"
+}

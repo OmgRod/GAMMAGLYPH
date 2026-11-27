@@ -91,7 +91,7 @@ class FightSelectState extends FlxState
 				spoiler: false,
 				onSelect: () -> {
 					playSelect();
-					setupFight(3400, "jevil", "red", -200, -135, 120, false, "dark", 90, "jevil");
+					setupFight(3400, "jevil", "red", -200, -135, 120, false, "dark", 90);
 				}
 			},
 			{
@@ -154,8 +154,7 @@ class FightSelectState extends FlxState
 		roomScale:Float,
 		canWalk:Bool,
 		worldType:String,
-		playerHp:Float,
-		dialogue:String = ""
+		playerHp:Float
 	):Void
 	{
 		GameData.originalBossHealth = bossHp;
@@ -170,11 +169,9 @@ class FightSelectState extends FlxState
 		GameData.canWalk = canWalk;
 		GameData.worldType = worldType;
 		GameData.playerHealth = playerHp;
-		GameData.pendingDialogue = dialogue;
 
-		trace('Starting fight in room "$room" vs HP $bossHp (dialogue: "$dialogue")');
-		// TODO: Switch to your WalkingState / OverworldState once created:
-		// FlxG.switchState(() -> new WalkingState());
+		trace('Starting fight in room "$room" vs HP $bossHp');
+		FlxG.switchState(() -> new WalkingState());
 	}
 
 	private function playSelect():Void

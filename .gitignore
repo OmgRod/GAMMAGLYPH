@@ -3,3 +3,6 @@
 dump/
 
 export/
+
+# per-platform stuff for vscode
+.vscode/build.hxml

@@ -18,11 +18,13 @@
 	<icon path="assets/icons/icon256.png" size="256" /> -->
 	
 	<window width="640" height="480" fps="30" background="#000000" hardware="true" vsync="false" />
+
+	<!-- DEBUG STUFF  -->
+	<haxedef name="DEBUG_MAP" />
 	
 	<window if="html5" resizable="true" />
-	<haxedef name="NEWGROUNDS_ON" if="html5" />
 	
-	<window if="desktop" orientation="landscape" fullscreen="false" resizable="true" />
+	<window if="desktop" orientation="landscape" fullscreen="true" resizable="true" />
 	
 	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" />
 	
@@ -42,12 +44,9 @@
 	<haxelib name="flixel" />
 	<haxelib name="flixel-addons" />
 	<haxelib name="flixel-ui" />
-	<haxelib name="hxdiscord_rpc" if="cpp unless android" />
 	<haxelib name="newgrounds" if="NEWGROUNDS_ON" />
 	
 	<!-- ______________________________ Haxedefines _____________________________ -->
-
-	<haxedef name="disable_discord" unless="enable_discord" />
 	
 	<haxedef name="FLX_NO_HEALTH" />
 
