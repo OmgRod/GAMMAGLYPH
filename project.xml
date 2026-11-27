@@ -4,7 +4,7 @@
 
 	<!-- _________________________ Application Settings _________________________ -->
 	
-	<app title="GAMMAGLYPH" file="GAMMAGLYPH" main="Main" version="2.0.0" company="OmgRod" />
+	<app title="GAMMAGLYPH" file="GAMMAGLYPH" main="Main" version="2.0.0" company="OmgRod" package="com.omgrod.gammaglyph" />
 	
 	<app preloader="flixel.system.FlxPreloader" />
 	

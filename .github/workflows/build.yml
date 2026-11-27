@@ -64,13 +64,15 @@ jobs:
           haxelib --always install hxcpp 4.3.2 --quiet
 
       - name: Compile macOS Build
-        run: haxelib run lime build mac -nosign
+        run: haxelib run lime build mac -nosign -DMACOSX_VER=""
 
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
         with:
           name: macos-build
-          path: export/mac/bin/
+          path: |
+            export/macos/bin/
+            export/mac/bin/
           if-no-files-found: error
 
   build-linux:
@@ -187,6 +189,8 @@ jobs:
 
       - name: Setup Android SDK & NDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android NDK r21e
         run: |
@@ -256,9 +260,26 @@ jobs:
       - name: Compile iOS Project
         run: haxelib run lime build ios -nosign -D no-signing
 
+      - name: Package iOS IPA
+        run: |
+          APP_PATH=$(find export/ios -name "GAMMAGLYPH.app" -type d | head -n 1)
+          if [ -n "$APP_PATH" ]; then
+            echo "Packaging $APP_PATH into IPA..."
+            mkdir -p export/Payload
+            cp -R "$APP_PATH" export/Payload/
+            cd export
+            zip -qr GAMMAGLYPH.ipa Payload
+            rm -rf Payload
+            cd ..
+          else
+            echo "Warning: GAMMAGLYPH.app not found for packaging"
+          fi
+
       - name: Upload iOS Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-build
-          path: export/ios/
+          path: |
+            export/GAMMAGLYPH.ipa
+            export/ios/
           if-no-files-found: warn
