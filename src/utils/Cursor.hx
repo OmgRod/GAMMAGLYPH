@@ -22,6 +22,7 @@ class Cursor
 	public static var pressed(default, null):Bool = false;
 	public static var justPressed(default, null):Bool = false;
 	public static var justReleased(default, null):Bool = false;
+	public static var isGamepadInUse:Bool = false;
 
 	private static var initialized:Bool = false;
 	private static var cursorSprite:Sprite;
@@ -47,6 +48,12 @@ class Cursor
 		cursorSprite = new Sprite();
 		cursorSprite.addChild(new Bitmap(bmpData));
 		Lib.current.stage.addChild(cursorSprite);
+
+		#if mobile
+		cursorSprite.visible = false;
+		#else
+		cursorSprite.visible = true;
+		#end
 
 		FlxG.signals.preUpdate.add(update);
 	}
@@ -90,10 +97,16 @@ class Cursor
 			{
 				x = FlxMath.bound(x + rx * speed * FlxG.elapsed, 0, FlxG.width - 1);
 				y = FlxMath.bound(y + ry * speed * FlxG.elapsed, 0, FlxG.height - 1);
+				isGamepadInUse = true;
 			}
 
 			padTriggerDown = pad.getAxis(FlxGamepadInputID.RIGHT_TRIGGER) > 0.5
 				|| pad.pressed.RIGHT_TRIGGER;
+
+			if (padTriggerDown || pad.anyInput())
+			{
+				isGamepadInUse = true;
+			}
 		}
 
 		var touchActive:Bool = false;
@@ -101,7 +114,14 @@ class Cursor
 		if (FlxG.touches != null && FlxG.touches.list.length > 0)
 		{
 			touchActive = true;
+			isGamepadInUse = false;
 		}
+		#end
+
+		#if mobile
+		cursorSprite.visible = isGamepadInUse;
+		#else
+		cursorSprite.visible = true;
 		#end
 
 		pressed = FlxG.mouse.pressed || padTriggerDown || touchActive;
