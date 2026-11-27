@@ -10,6 +10,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import openfl.utils.Assets;
 import ui.TextButton;
+import ui.UIHelper;
 #if NEWGROUNDS_ON
 import io.newgrounds.NG;
 import io.newgrounds.objects.Score;
@@ -22,8 +23,8 @@ class LeaderboardState extends FlxState
 	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
 	private static inline var ROW_BG_PATH:String = "assets/costumes/leaderboardUserRow.png";
 
-	private static inline var START_Y:Float = 96;
-	private static inline var ROW_SPACING:Float = 32;
+	private static inline var START_Y:Float = 88;
+	private static inline var ROW_SPACING:Float = 30;
 
 	private var background:FlxSprite;
 	private var statusText:FlxText;
@@ -51,12 +52,9 @@ class LeaderboardState extends FlxState
 		statusText.alignment = CENTER;
 		add(statusText);
 
-		backBtn = new TextButton(0, 432, "Back", 20, FONT_MAIN, () -> {
-			var sfx = FlxG.sound.play("assets/sounds/select.ogg");
-			sfx.persist = true;
+		backBtn = UIHelper.createBackButton(415, () -> {
 			FlxG.switchState(() -> new TitleState());
-		});
-		backBtn.screenCenter(FlxAxes.X);
+		}, 20);
 		add(backBtn);
 
 		fetchNewgroundsLeaderboard();

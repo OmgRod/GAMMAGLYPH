@@ -15,6 +15,6 @@ class CreditsState extends FlxState
 		background.loadGraphic("assets/costumes/credits.png");
 		add(background);
 
-		add(UIHelper.createBackButton(440, () -> FlxG.switchState(() -> new TitleState())));
+		add(UIHelper.createBackButton(420, () -> FlxG.switchState(() -> new TitleState())));
 	}
 }

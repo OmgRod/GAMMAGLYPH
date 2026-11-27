@@ -33,7 +33,7 @@ class FightSelectState extends FlxState
 
 		createBossButtons();
 
-		add(UIHelper.createBackButton(460, () -> FlxG.switchState(() -> new TitleState())));
+		add(UIHelper.createBackButton(410, () -> FlxG.switchState(() -> new TitleState())));
 	}
 
 	private function createBossButtons():Void

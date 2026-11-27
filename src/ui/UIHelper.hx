@@ -20,7 +20,7 @@ class UIHelper
 		return sfx;
 	}
 
-	public static function createBackButton(y:Float = 440, ?onClick:() -> Void, size:Int = 16):TextButton
+	public static function createBackButton(y:Float = 410, ?onClick:() -> Void, size:Int = 18):TextButton
 	{
 		var btn = new TextButton(0, 0, "Back", size, FONT, () -> {
 			playSelect();
@@ -29,6 +29,8 @@ class UIHelper
 				onClick();
 			}
 		});
+		btn.hitPaddingX = 35;
+		btn.hitPaddingY = 18;
 		btn.screenCenter(FlxAxes.X);
 		btn.y = y - (btn.height * 0.5);
 		return btn;

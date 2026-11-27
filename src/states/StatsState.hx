@@ -32,6 +32,6 @@ class StatsState extends FlxState
 		UIHelper.stylePixelText(statsText);
 		add(statsText);
 
-		add(UIHelper.createBackButton(440, () -> FlxG.switchState(() -> new SettingsState())));
+		add(UIHelper.createBackButton(410, () -> FlxG.switchState(() -> new SettingsState())));
 	}
 }

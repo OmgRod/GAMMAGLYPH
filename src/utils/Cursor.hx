@@ -58,6 +58,15 @@ class Cursor
 
 		var prevPressed:Bool = pressed;
 
+		#if FLX_TOUCH
+		var touch = (FlxG.touches != null) ? FlxG.touches.getFirst() : null;
+		if (touch != null)
+		{
+			x = FlxMath.bound(touch.x, 0, FlxG.width - 1);
+			y = FlxMath.bound(touch.y, 0, FlxG.height - 1);
+		}
+		else
+		#end
 		if (FlxG.mouse.x != lastMouseX || FlxG.mouse.y != lastMouseY)
 		{
 			x = FlxMath.bound(FlxG.mouse.x, 0, FlxG.width - 1);
@@ -87,7 +96,15 @@ class Cursor
 				|| pad.pressed.RIGHT_TRIGGER;
 		}
 
-		pressed = FlxG.mouse.pressed || padTriggerDown;
+		var touchActive:Bool = false;
+		#if FLX_TOUCH
+		if (FlxG.touches != null && FlxG.touches.list.length > 0)
+		{
+			touchActive = true;
+		}
+		#end
+
+		pressed = FlxG.mouse.pressed || padTriggerDown || touchActive;
 		justPressed = pressed && !prevPressed;
 		justReleased = !pressed && prevPressed;
 
