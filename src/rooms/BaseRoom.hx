@@ -3,8 +3,10 @@ package rooms;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import openfl.utils.Assets;
+import battle.FightRegistry;
 import states.BattleState;
 import states.WalkingState;
+import utils.GameData;
 
 class BaseRoom implements RoomController
 {
@@ -80,7 +82,24 @@ class BaseRoom implements RoomController
 
 	public function startBattle(state:WalkingState, bossId:String):Void
 	{
-		FlxG.save.data.playerHealth = 90;
+		var fight = FightRegistry.getController(bossId);
+		var config = fight.getConfig();
+
+		GameData.activeBoss = bossId;
+		GameData.originalBossHealth = config.maxHealth;
+		GameData.enemyHealth = config.maxHealth;
+		if (config.soulMode != null && config.soulMode != "")
+		{
+			GameData.soulMode = config.soulMode;
+		}
+
+		if (GameData.playerHealth <= 0 || GameData.maxPlayerHealth <= 0)
+		{
+			GameData.playerHealth = config.defaultPlayerHealth;
+			GameData.maxPlayerHealth = config.defaultPlayerHealth;
+		}
+
+		FlxG.save.data.playerHealth = GameData.playerHealth;
 		FlxG.save.flush();
 		state.stopRoomMusic();
 		FlxG.switchState(() -> new BattleState(bossId));

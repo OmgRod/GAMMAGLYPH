@@ -15,4 +15,5 @@ typedef BossConfig = {
 	var initialAttack:Null<String>;
 	var extremeAttack:Null<String>;
 	var attacks:Array<WeightedAttack>;
+	var ?soulMode:String;
 }

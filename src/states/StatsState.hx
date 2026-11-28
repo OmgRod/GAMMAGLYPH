@@ -5,11 +5,14 @@ import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import ui.MenuNav;
 import ui.UIHelper;
 import utils.GameData;
 
 class StatsState extends FlxState
 {
+	private var _nav:MenuNav;
+
 	override public function create():Void
 	{
 		super.create();
@@ -32,6 +35,23 @@ class StatsState extends FlxState
 		UIHelper.stylePixelText(statsText);
 		add(statsText);
 
-		add(UIHelper.createBackButton(410, () -> FlxG.switchState(() -> new SettingsState())));
+		var backBtn = UIHelper.createBackButton(410, () -> FlxG.switchState(() -> new SettingsState()));
+		add(backBtn);
+
+		_nav = new MenuNav(() -> FlxG.switchState(() -> new SettingsState()));
+		_nav.addButton(backBtn);
+		_nav.setFocus(0);
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		if (_nav != null) _nav.update(elapsed);
+	}
+
+	override public function destroy():Void
+	{
+		if (_nav != null) _nav.destroy();
+		super.destroy();
 	}
 }

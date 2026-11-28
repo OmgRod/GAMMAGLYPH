@@ -31,8 +31,6 @@ class GameData
 
 	public static var room:String = "";
 	public static var soulMode:String = "red";
-	public static var roomOriginalX:Float = 0;
-	public static var roomOriginalY:Float = 0;
 	public static var playerX:Float = 0;
 	public static var playerY:Float = 0;
 	public static var roomScale:Float = 100;
@@ -142,7 +140,7 @@ class GameData
 		magneticSoul = false;
 	}
 
-	public static function initBossStats(bossId:String):Void
+	public static function initBossStats(bossId:String, ?defaultPlayerHp:Float = 90):Void
 	{
 		activeBoss = bossId;
 		switch (bossId)
@@ -153,14 +151,19 @@ class GameData
 				originalBossHealth = 1510;
 			case "jevil":
 				originalBossHealth = 3400;
+			case "spamton":
+				originalBossHealth = 4809;
 			default:
 				originalBossHealth = 2000;
 		}
 		enemyHealth = originalBossHealth;
 		if (playerHealth <= 0)
 		{
-			playerHealth = 90;
+			playerHealth = defaultPlayerHp;
 		}
-		maxPlayerHealth = 90;
+		if (maxPlayerHealth <= 0)
+		{
+			maxPlayerHealth = playerHealth;
+		}
 	}
 }

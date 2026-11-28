@@ -9,6 +9,7 @@ import flixel.util.FlxAxes;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import openfl.utils.Assets;
+import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 #if NEWGROUNDS_ON
@@ -32,6 +33,7 @@ class LeaderboardState extends FlxState
 	private var backBtn:TextButton;
 	private var spawnTimer:FlxTimer;
 	private var isDestroyed:Bool = false;
+	private var _nav:MenuNav;
 
 	override public function create():Void
 	{
@@ -57,7 +59,17 @@ class LeaderboardState extends FlxState
 		}, 20);
 		add(backBtn);
 
+		_nav = new MenuNav(() -> FlxG.switchState(() -> new TitleState()));
+		_nav.addButton(backBtn);
+		_nav.setFocus(0);
+
 		fetchNewgroundsLeaderboard();
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		if (_nav != null) _nav.update(elapsed);
 	}
 
 	private function fetchNewgroundsLeaderboard():Void
@@ -157,6 +169,7 @@ class LeaderboardState extends FlxState
 
 	override public function destroy():Void
 	{
+		if (_nav != null) _nav.destroy();
 		isDestroyed = true;
 		if (spawnTimer != null)
 		{

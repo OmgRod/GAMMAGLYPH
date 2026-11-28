@@ -15,7 +15,8 @@ class MusicManager
 
 	public static var MENU_TRACKS:Array<String> = [
 		"assets/sounds/title/beforeTheStory.ogg",
-		"assets/sounds/title/faintGlow.ogg"
+		"assets/sounds/title/faintGlow.ogg",
+		"assets/sounds/title/chapter4.ogg"
 	];
 
 	private static var initialized:Bool = false;

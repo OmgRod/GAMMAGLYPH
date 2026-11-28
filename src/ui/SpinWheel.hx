@@ -3,17 +3,21 @@ package ui;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxGroup;
+import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxAxes;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import utils.Cursor;
 import utils.GameData;
 
 class SpinWheel extends FlxGroup
 {
 	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
+	private static inline var MIN_SPIN_SPEED:Float = 140;
+	private static inline var MAX_SPIN_SPEED:Float = 460;
 
 	public static final SEGMENTS:Array<String> = [
 		"SABOTAGE HEAL",
@@ -35,10 +39,17 @@ class SpinWheel extends FlxGroup
 	private var bannerScale:Float = 1.0;
 	private var bannerHue:Float = 0;
 	private var bannerActive:Bool = false;
+	private var isGrowing:Bool = false;
 
 	private var isSpinning:Bool = false;
 	private var wheelTime:Float = 0;
 	private var speed:Float = 0;
+	private var angularVelocity:Float = 0;
+	private var spinDirection:Float = 1;
+	private var directionSwitchTimer:Float = 0;
+	private var speedWaveFreq:Float = 1.0;
+	private var speedWaveAmp:Float = 140;
+	private var baseTargetMagnitude:Float = 280;
 	private var angleTracker:Float = 0;
 
 	public var onTriggerBossHurt:Void->Void;
@@ -96,8 +107,17 @@ class SpinWheel extends FlxGroup
 		GameData.canMoveSoul = false;
 		GameData.resetWheelModifiers();
 
-		wheelTime = 0;
-		speed = 0;
+		wheelTime = FlxG.random.float(0, 360);
+		spinDirection = FlxG.random.bool(50) ? 1 : -1;
+		baseTargetMagnitude = FlxG.random.float(230, 360);
+		speedWaveFreq = FlxG.random.float(0.85, 1.55);
+		speedWaveAmp = FlxG.random.float(110, 180);
+		directionSwitchTimer = FlxG.random.float(0.75, 1.85);
+
+		var initialWave:Float = Math.sin(wheelTime * (Math.PI / 180) * speedWaveFreq) * speedWaveAmp;
+		speed = FlxMath.bound(baseTargetMagnitude + initialWave, MIN_SPIN_SPEED, MAX_SPIN_SPEED);
+		angularVelocity = spinDirection * speed;
+
 		angleTracker = 0;
 		isSpinning = true;
 
@@ -105,7 +125,7 @@ class SpinWheel extends FlxGroup
 		wheelSprite.updateHitbox();
 		wheelSprite.screenCenter();
 		wheelSprite.centerOrigin();
-		wheelSprite.angle = 0;
+		wheelSprite.angle = FlxG.random.float(0, 360);
 		wheelSprite.scale.set(0, 0);
 		wheelSprite.visible = true;
 
@@ -120,7 +140,13 @@ class SpinWheel extends FlxGroup
 		bannerDescText.visible = false;
 		bannerActive = false;
 
-		FlxTween.tween(wheelSprite.scale, {x: 1, y: 1}, 1.0, {ease: FlxEase.quadIn});
+		isGrowing = true;
+		FlxTween.tween(wheelSprite.scale, {x: 1, y: 1}, 1.0, {
+			ease: FlxEase.quadIn,
+			onComplete: function(_) {
+				isGrowing = false;
+			}
+		});
 	}
 
 	override public function update(elapsed:Float):Void
@@ -145,13 +171,28 @@ class SpinWheel extends FlxGroup
 		if (!isSpinning)
 			return;
 
-		wheelTime += 100 * elapsed;
-		var rad:Float = wheelTime * (Math.PI / 180);
-		speed = 210 + (Math.sin(rad) * 150);
+		directionSwitchTimer -= elapsed;
+		if (directionSwitchTimer <= 0)
+		{
+			spinDirection *= -1;
+			baseTargetMagnitude = FlxG.random.float(220, 370);
+			speedWaveFreq = FlxG.random.float(0.8, 1.6);
+			speedWaveAmp = FlxG.random.float(100, 185);
+			directionSwitchTimer = FlxG.random.float(0.7, 1.9);
+		}
 
-		var deltaAngle:Float = speed * elapsed;
+		wheelTime += 100 * elapsed;
+		var rad:Float = wheelTime * (Math.PI / 180) * speedWaveFreq;
+		var desiredMagnitude:Float = FlxMath.bound(baseTargetMagnitude + (Math.sin(rad) * speedWaveAmp), MIN_SPIN_SPEED, MAX_SPIN_SPEED);
+		var desiredVelocity:Float = spinDirection * desiredMagnitude;
+
+		var lerpRate:Float = Math.min(1.0, elapsed * 5.5);
+		angularVelocity = FlxMath.lerp(angularVelocity, desiredVelocity, lerpRate);
+		speed = Math.abs(angularVelocity);
+
+		var deltaAngle:Float = angularVelocity * elapsed;
 		wheelSprite.angle -= deltaAngle;
-		angleTracker += deltaAngle;
+		angleTracker += Math.abs(deltaAngle);
 
 		if (angleTracker > (360 / 8))
 		{
@@ -159,14 +200,17 @@ class SpinWheel extends FlxGroup
 			angleTracker -= (360 / 8);
 		}
 
-		var gamepad = FlxG.gamepads.lastActive;
-		var clickedWheel:Bool = FlxG.mouse.justPressed && wheelSprite.overlapsPoint(FlxG.mouse.getWorldPosition());
-		var pressedKey:Bool = FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.SPACE;
-		var pressedPadA:Bool = (gamepad != null && gamepad.justPressed.A);
-
-		if (clickedWheel || pressedKey || pressedPadA)
+		if (!isGrowing)
 		{
-			stopSpin();
+			var gamepad = FlxG.gamepads.lastActive;
+			var clickedWheel:Bool = Cursor.justPressed && Cursor.overlaps(wheelSprite);
+			var pressedKey:Bool = FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.SPACE;
+			var pressedPadA:Bool = (gamepad != null && gamepad.justPressed.A);
+
+			if (clickedWheel || pressedKey || pressedPadA)
+			{
+				stopSpin();
+			}
 		}
 	}
 

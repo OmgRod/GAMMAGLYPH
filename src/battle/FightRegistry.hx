@@ -4,6 +4,7 @@ import battle.FightData;
 import battle.bosses.JevilFight;
 import battle.bosses.KingFight;
 import battle.bosses.QueenFight;
+import battle.bosses.SpamtonFight;
 import flixel.FlxG;
 
 class FightRegistry
@@ -15,6 +16,7 @@ class FightRegistry
 			case "king": new KingFight();
 			case "jevil": new JevilFight();
 			case "queen": new QueenFight();
+			case "spamton": new SpamtonFight();
 			default: new KingFight();
 		}
 	}

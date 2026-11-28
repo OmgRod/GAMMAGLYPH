@@ -7,6 +7,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxAxes;
 import flixel.util.FlxTimer;
 import ui.DialogueBox;
+import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 import utils.GameData;
@@ -18,6 +19,7 @@ class TitleState extends FlxState
 	private var dialogueBox:DialogueBox;
 	private var bgIndex:Int = 0;
 	private var initialDialogue:Null<String>;
+	private var _nav:MenuNav;
 
 	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
 
@@ -142,6 +144,7 @@ class TitleState extends FlxState
 		var startY:Float = 180;
 		var spacing:Float = 28;
 
+		_nav = new MenuNav();
 		for (i in 0...items.length)
 		{
 			var isEnabled:Bool = items[i].enabled != null ? items[i].enabled : true;
@@ -153,7 +156,9 @@ class TitleState extends FlxState
 			}, isEnabled);
 			btn.screenCenter(FlxAxes.X);
 			add(btn);
+			_nav.addButton(btn);
 		}
+		_nav.setFocus(0);
 	}
 
 	private function createVersionLabel():Void
@@ -173,5 +178,12 @@ class TitleState extends FlxState
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
+		if (_nav != null) _nav.update(elapsed);
+	}
+
+	override public function destroy():Void
+	{
+		if (_nav != null) _nav.destroy();
+		super.destroy();
 	}
 }

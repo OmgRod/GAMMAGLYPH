@@ -5,6 +5,7 @@ import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.util.FlxAxes;
 import flixel.util.FlxColor;
+import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 import utils.GameData;
@@ -14,6 +15,7 @@ class SettingsState extends FlxState
 	private var spoilersBtn:TextButton;
 	private var resetBtn:TextButton;
 	private var resetConfirm:Bool = false;
+	private var _nav:MenuNav;
 
 	override public function create():Void
 	{
@@ -63,7 +65,27 @@ class SettingsState extends FlxState
 		resetBtn.y = 275 - (resetBtn.height / 2);
 		add(resetBtn);
 
-		add(UIHelper.createBackButton(340, () -> FlxG.switchState(() -> new TitleState())));
+		var backBtn = UIHelper.createBackButton(340, () -> FlxG.switchState(() -> new TitleState()));
+		add(backBtn);
+
+		_nav = new MenuNav(() -> FlxG.switchState(() -> new TitleState()));
+		_nav.addButton(spoilersBtn);
+		_nav.addButton(statsBtn);
+		_nav.addButton(resetBtn);
+		_nav.addButton(backBtn);
+		_nav.setFocus(0);
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		if (_nav != null) _nav.update(elapsed);
+	}
+
+	override public function destroy():Void
+	{
+		if (_nav != null) _nav.destroy();
+		super.destroy();
 	}
 
 	private static inline function getSpoilersLabel(allowed:Bool):String

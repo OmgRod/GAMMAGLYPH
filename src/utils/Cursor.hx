@@ -24,6 +24,8 @@ class Cursor
 	public static var justReleased(default, null):Bool = false;
 	public static var isGamepadInUse:Bool = false;
 
+	public static var navActive:Bool = false;
+
 	private static var initialized:Bool = false;
 	private static var cursorSprite:Sprite;
 	private static var lastMouseX:Float = -1;
@@ -93,7 +95,7 @@ class Cursor
 			if (Math.abs(rx) < deadzone) rx = 0;
 			if (Math.abs(ry) < deadzone) ry = 0;
 
-			if (rx != 0 || ry != 0)
+			if (!navActive && (rx != 0 || ry != 0))
 			{
 				x = FlxMath.bound(x + rx * speed * FlxG.elapsed, 0, FlxG.width - 1);
 				y = FlxMath.bound(y + ry * speed * FlxG.elapsed, 0, FlxG.height - 1);
@@ -119,9 +121,9 @@ class Cursor
 		#end
 
 		#if mobile
-		cursorSprite.visible = isGamepadInUse;
+		cursorSprite.visible = isGamepadInUse && !navActive;
 		#else
-		cursorSprite.visible = true;
+		cursorSprite.visible = !navActive;
 		#end
 
 		pressed = FlxG.mouse.pressed || padTriggerDown || touchActive;
@@ -140,5 +142,15 @@ class Cursor
 			return false;
 
 		return (x + 10) >= obj.x && x <= (obj.x + obj.width) && (y + 10) >= obj.y && y <= (obj.y + obj.height);
+	}
+
+	public static function warpTo(gx:Float, gy:Float):Void
+	{
+		x = FlxMath.bound(gx, 0, FlxG.width  - 1);
+		y = FlxMath.bound(gy, 0, FlxG.height - 1);
+		lastMouseX = FlxG.mouse.x;
+		lastMouseY = FlxG.mouse.y;
+		cursorSprite.x = x * FlxG.scaleMode.scale.x + FlxG.scaleMode.offset.x;
+		cursorSprite.y = y * FlxG.scaleMode.scale.y + FlxG.scaleMode.offset.y;
 	}
 }

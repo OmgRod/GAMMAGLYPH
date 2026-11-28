@@ -29,6 +29,7 @@ class JevilFight extends BaseFight
 			spriteScale: 2.0,
 			initialAttack: "chaos-ring",
 			extremeAttack: "impossible",
+			soulMode: "red",
 			attacks: [
 				{ id: "diamond-vertical",  weight: 70 },
 				{ id: "spades-horizontal", weight: 50 },

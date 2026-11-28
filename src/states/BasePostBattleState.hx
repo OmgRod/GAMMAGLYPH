@@ -3,6 +3,7 @@ package states;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 
@@ -15,6 +16,7 @@ class BasePostBattleState extends FlxState
 	private var bg:FlxSprite;
 	private var retryBtn:TextButton;
 	private var quitBtn:TextButton;
+	private var _nav:MenuNav;
 
 	public function new(bossId:String, bgPath:String, musicPath:String)
 	{
@@ -52,6 +54,23 @@ class BasePostBattleState extends FlxState
 		quitBtn = new TextButton(0, retryBtn.y + retryBtn.height + 20, "QUIT", 24, UIHelper.FONT, onQuitClicked);
 		quitBtn.x = cx - (quitBtn.width * 0.5);
 		add(quitBtn);
+
+		_nav = new MenuNav();
+		_nav.addButton(retryBtn);
+		_nav.addButton(quitBtn);
+		_nav.setFocus(0);
+	}
+
+	override public function update(elapsed:Float):Void
+	{
+		super.update(elapsed);
+		if (_nav != null) _nav.update(elapsed);
+	}
+
+	override public function destroy():Void
+	{
+		if (_nav != null) _nav.destroy();
+		super.destroy();
 	}
 
 	private function onRetryClicked():Void

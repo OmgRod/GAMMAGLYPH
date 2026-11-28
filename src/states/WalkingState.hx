@@ -4,11 +4,14 @@ import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.util.FlxColor;
+import openfl.utils.Assets;
 import objects.Kris;
 import rooms.DogRoom;
 import rooms.PreKingRoom;
 import rooms.JevilRoom;
 import rooms.QueenRoom;
+import rooms.SpamtonRoom;
 import rooms.RoomController;
 import ui.DialogueBox;
 #if DEBUG_MAP
@@ -74,6 +77,7 @@ class WalkingState extends FlxState
 	private var roomBg:FlxSprite;
 	private var roomHitboxes:FlxSprite;
 	private var specialHitboxInstances:Array<SpecialHitboxInstance> = [];
+	private var pauseBtn:FlxSprite;
 
 	#if DEBUG_MAP
 	private var debugVisible:Bool = true;
@@ -95,6 +99,7 @@ class WalkingState extends FlxState
 		var preKingController = new PreKingRoom();
 		var jevilController = new JevilRoom();
 		var queenController = new QueenRoom();
+		var spamtonController = new SpamtonRoom();
 
 		rooms = [
 			{
@@ -172,7 +177,14 @@ class WalkingState extends FlxState
 				spawnX: 358,
 				spawnY: 217,
 				roomScale: 0.75,
-				specialHitboxes: []
+				controller: spamtonController,
+				specialHitboxes: [
+					{
+						id: "dialog",
+						imagePath: "assets/costumes/map/spamtonTrigger.png",
+						onTrigger: () -> spamtonController.triggerCutscene(this)
+					}
+				]
 			}
 		];
 	}
@@ -180,6 +192,8 @@ class WalkingState extends FlxState
 	override public function create():Void
 	{
 		super.create();
+		persistentUpdate = false;
+		persistentDraw = true;
 
 		DogRoom.checkDogUnlock();
 
@@ -195,6 +209,18 @@ class WalkingState extends FlxState
 
 		dialogueBox = new DialogueBox();
 		add(dialogueBox);
+
+		pauseBtn = new FlxSprite(FlxG.width - 28, 8);
+		if (Assets.exists("assets/costumes/pauseButton.png"))
+		{
+			pauseBtn.loadGraphic("assets/costumes/pauseButton.png");
+		}
+		else
+		{
+			pauseBtn.makeGraphic(20, 20, FlxColor.WHITE);
+		}
+		pauseBtn.scrollFactor.set(0, 0);
+		add(pauseBtn);
 
 		#if DEBUG_MAP
 		debugGroup = new FlxGroup();
@@ -254,10 +280,19 @@ class WalkingState extends FlxState
 		}
 		#end
 
-		if (FlxG.keys.justPressed.ESCAPE)
+		var pauseTriggered:Bool = FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.P;
+		if (FlxG.gamepads.lastActive != null && FlxG.gamepads.lastActive.justPressed.START)
 		{
-			stopRoomMusic();
-			FlxG.switchState(() -> new TitleState());
+			pauseTriggered = true;
+		}
+		if (pauseBtn != null && FlxG.mouse.justPressed && FlxG.mouse.overlaps(pauseBtn))
+		{
+			pauseTriggered = true;
+		}
+
+		if (pauseTriggered && (dialogueBox == null || !dialogueBox.isActive))
+		{
+			openSubState(new PauseSubState(false));
 		}
 	}
 

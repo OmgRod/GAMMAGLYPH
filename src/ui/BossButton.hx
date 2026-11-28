@@ -57,6 +57,9 @@ class BossButton extends FlxGroup
 		hitbox = new FlxRect(left, top, right - left, bottom - top);
 	}
 
+	public function getCenterX():Float { return hitbox.x + hitbox.width  * 0.5; }
+	public function getCenterY():Float { return hitbox.y + hitbox.height * 0.5; }
+
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);

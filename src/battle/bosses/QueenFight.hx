@@ -24,6 +24,7 @@ class QueenFight extends BaseFight
 			spriteScale: 1.2,
 			initialAttack: "queen-head",
 			extremeAttack: "impossible",
+			soulMode: "red",
 			attacks: [
 				{ id: "queen-head", weight: 50 },
 				{ id: "stomp", weight: 40 },

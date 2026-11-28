@@ -17,6 +17,7 @@
 
 	<!-- DEBUG STUFF  -->
 	<!-- <haxedef name="DEBUG_MAP" /> -->
+	<!-- <haxedef name="MOBILE_HUD" /> -->
 	
 	<window if="html5" resizable="true" />
 	
@@ -46,6 +47,8 @@
 	<!-- ______________________________ Haxedefines _____________________________ -->
 	
 	<haxedef name="FLX_NO_HEALTH" />
+
+	<haxedef name="MOBILE_HUD" if="mobile" />
 
 	<haxedef name="HXCPP_NO_PRECOMPILED_HEADERS" if="android" />
 

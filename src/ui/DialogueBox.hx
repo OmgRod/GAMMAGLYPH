@@ -4,9 +4,11 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxGroup;
 import flixel.input.gamepad.FlxGamepad;
+import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import openfl.utils.Assets;
 import utils.Cursor;
 
 typedef DialogueLine = {
@@ -15,6 +17,7 @@ typedef DialogueLine = {
 	var ?mood:String;
 	var ?delay:Float;
 	var ?font:String;
+	var ?voiceClip:String;
 }
 
 private enum DialogueToken {
@@ -42,7 +45,13 @@ class DialogueBox extends FlxGroup
 	private var isTyping:Bool = false;
 	private var stepTimer:FlxTimer;
 
+	private var currentVoicePool:Array<String> = null;
+	private var currentVoiceClip:String = null;
+	private var activeVoiceSound:FlxSound = null;
+	private var voiceCooldown:Float = 0;
+
 	private static inline var DEFAULT_FONT:String = "assets/fonts/determination.ttf";
+	private static inline var VOICE_POOL_COOLDOWN:Float = 0.12;
 
 	public function new()
 	{
@@ -106,9 +115,85 @@ class DialogueBox extends FlxGroup
 		}
 	}
 
+	private function getTennaVoiceClips():Array<String>
+	{
+		var clips:Array<String> = [];
+		for (i in 1...11)
+		{
+			clips.push('assets/sounds/dialog/tenna/snd_tv_voice_short_$i.wav');
+		}
+		return clips;
+	}
+
+	private function getFloweryVoiceClips():Array<String>
+	{
+		var clips:Array<String> = [];
+		for (i in 1...4)
+		{
+			clips.push('assets/sounds/dialog/flowery/snd_flowery_voicenoise_$i.wav');
+		}
+		return clips;
+	}
+
+	private function resolveVoicePool(character:String):Array<String>
+	{
+		return switch (character)
+		{
+			case "tenna":
+				getTennaVoiceClips();
+			case "flowery":
+				getFloweryVoiceClips();
+			default:
+				null;
+		}
+	}
+
+	private function getBlipSoundPath():String
+	{
+		if (currentVoicePool != null && currentVoicePool.length > 0)
+		{
+			return FlxG.random.getObject(currentVoicePool);
+		}
+		return 'assets/sounds/dialog/snd_txt$currentCharacter.wav';
+	}
+
+	private function stopActiveVoiceSound():Void
+	{
+		if (activeVoiceSound != null)
+		{
+			activeVoiceSound.stop();
+			activeVoiceSound = null;
+		}
+	}
+
+	private function playVoiceBlip():Void
+	{
+		if (currentVoicePool != null)
+		{
+			if (voiceCooldown > 0)
+				return;
+
+			var path = getBlipSoundPath();
+			if (Assets.exists(path))
+			{
+				activeVoiceSound = FlxG.sound.play(path);
+			}
+			voiceCooldown = VOICE_POOL_COOLDOWN;
+		}
+		else if (currentCharacter != "")
+		{
+			var path = getBlipSoundPath();
+			if (Assets.exists(path))
+			{
+				FlxG.sound.play(path);
+			}
+		}
+	}
+
 	private function nextLine():Void
 	{
 		stepTimer.cancel();
+		stopActiveVoiceSound();
 
 		if (queue.length == 0)
 		{
@@ -118,12 +203,16 @@ class DialogueBox extends FlxGroup
 
 		var line = queue.shift();
 		currentCharacter = line.character != null ? line.character : "";
+		currentVoiceClip = (line.voiceClip != null && line.voiceClip != "") ? line.voiceClip : null;
+		currentVoicePool = (currentVoiceClip == null) ? resolveVoicePool(currentCharacter) : null;
+		voiceCooldown = 0;
+
 		baseDelay = line.delay != null ? line.delay : 0.03;
 
 		textObj.font = line.font != null ? line.font : DEFAULT_FONT;
 		textObj.text = "";
 
-		var hasPortrait:Bool = currentCharacter != "" && currentCharacter != "jok";
+		var hasPortrait:Bool = currentCharacter != "" && currentCharacter != "jok" && currentCharacter != "tenna" && currentCharacter != "sneo";
 		var offsetY:Float = isTop ? -260 : 0;
 
 		if (hasPortrait)
@@ -147,6 +236,11 @@ class DialogueBox extends FlxGroup
 
 		textObj.y = 325 + offsetY;
 
+		if (currentVoiceClip != null && Assets.exists(currentVoiceClip))
+		{
+			activeVoiceSound = FlxG.sound.play(currentVoiceClip);
+		}
+
 		tokens = parseDialogue(line.text);
 		tokenIndex = 0;
 		isTyping = true;
@@ -166,9 +260,9 @@ class DialogueBox extends FlxGroup
 		{
 			case TextChar(ch):
 				textObj.text += ch;
-				if (ch != " ")
+				if (ch != " " && currentVoiceClip == null)
 				{
-					FlxG.sound.play('assets/sounds/dialog/snd_txt$currentCharacter.wav');
+					playVoiceBlip();
 				}
 				stepTimer.start(baseDelay, (_) -> processNextToken());
 
@@ -244,6 +338,11 @@ class DialogueBox extends FlxGroup
 		if (!isActive)
 			return;
 
+		if (voiceCooldown > 0)
+		{
+			voiceCooldown -= elapsed;
+		}
+
 		var pad:FlxGamepad = FlxG.gamepads.lastActive;
 
 		var skipToNext:Bool = FlxG.keys.justPressed.C
@@ -293,6 +392,7 @@ class DialogueBox extends FlxGroup
 	private function close():Void
 	{
 		stepTimer.cancel();
+		stopActiveVoiceSound();
 		isActive = false;
 		isTyping = false;
 		setVisibleState(false);

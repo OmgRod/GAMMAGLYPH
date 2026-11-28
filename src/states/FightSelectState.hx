@@ -5,6 +5,7 @@ import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.util.FlxAxes;
 import ui.BossButton;
+import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 import utils.GameData;
@@ -20,6 +21,7 @@ class FightSelectState extends FlxState
 {
 	private var background:FlxSprite;
 	private var backBtn:TextButton;
+	private var _nav:MenuNav;
 
 	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
 
@@ -31,9 +33,15 @@ class FightSelectState extends FlxState
 		background.loadGraphic("assets/costumes/fightSelect.png");
 		add(background);
 
+		_nav = new MenuNav(() -> FlxG.switchState(() -> new TitleState()));
+
 		createBossButtons();
 
-		add(UIHelper.createBackButton(410, () -> FlxG.switchState(() -> new TitleState())));
+		backBtn = UIHelper.createBackButton(410, () -> FlxG.switchState(() -> new TitleState()));
+		add(backBtn);
+		_nav.addButton(backBtn);
+
+		_nav.setFocus(0);
 	}
 
 	private function createBossButtons():Void
@@ -45,19 +53,13 @@ class FightSelectState extends FlxState
 				id: "king",
 				label: "King",
 				spoiler: false,
-				onSelect: () -> {
-					UIHelper.playSelect();
-					setupFight(2800, "pre-king", "red", -250, -50, 120, true, "dark", 90);
-				}
+				onSelect: () -> setupFight("pre-king", 90)
 			},
 			{
 				id: "queen",
 				label: "Queen",
 				spoiler: false,
-				onSelect: () -> {
-					UIHelper.playSelect();
-					setupFight(1510, "queen", "red", -100, -40, 100, true, "dark", 90);
-				}
+				onSelect: () -> setupFight("queen", 90)
 			},
 			{
 				id: "tenna",
@@ -84,16 +86,13 @@ class FightSelectState extends FlxState
 				id: "jevil",
 				label: "Jevil",
 				spoiler: false,
-				onSelect: () -> {
-					UIHelper.playSelect();
-					setupFight(3400, "jevil", "red", -200, -135, 120, false, "dark", 90);
-				}
+				onSelect: () -> setupFight("jevil", 90)
 			},
 			{
 				id: "spamton",
 				label: "Spamton\nNEO",
 				spoiler: false,
-				onSelect: () -> playFail()
+				onSelect: () -> setupFight("spamton", 160)
 			},
 			{
 				id: "knight",
@@ -114,6 +113,11 @@ class FightSelectState extends FlxState
 				onSelect: () -> playFail()
 			}
 		];
+
+		var visiblePerRow:Int = 0;
+		for (e in row1) if (!e.spoiler || spoilersAllowed) visiblePerRow++;
+
+		_nav.cols = visiblePerRow > 0 ? visiblePerRow : 1;
 
 		spawnRow(row1, 190, spoilersAllowed);
 		spawnRow(row2, 320, spoilersAllowed);
@@ -137,35 +141,38 @@ class FightSelectState extends FlxState
 				entry.onSelect
 			);
 			add(btn);
+			_nav.addBossButton(btn, entry.onSelect);
 		}
 	}
 
-	private function setupFight(
-		bossHp:Float,
-		room:String,
-		soulMode:String,
-		startX:Float,
-		startY:Float,
-		roomScale:Float,
-		canWalk:Bool,
-		worldType:String,
-		playerHp:Float
-	):Void
+	override public function update(elapsed:Float):Void
 	{
-		GameData.originalBossHealth = bossHp;
-		GameData.enemyHealth = bossHp;
-		GameData.room = room;
-		GameData.soulMode = soulMode;
-		GameData.roomOriginalX = startX;
-		GameData.roomOriginalY = startY;
-		GameData.playerX = startX;
-		GameData.playerY = startY;
-		GameData.roomScale = roomScale;
-		GameData.canWalk = canWalk;
-		GameData.worldType = worldType;
-		GameData.playerHealth = playerHp;
+		super.update(elapsed);
+		if (_nav != null) _nav.update(elapsed);
+	}
 
-		trace('Starting fight in room "$room" vs HP $bossHp');
+	override public function destroy():Void
+	{
+		if (_nav != null) _nav.destroy();
+		super.destroy();
+	}
+
+	private function setupFight(room:String, ?playerHp:Null<Float> = null):Void
+	{
+		UIHelper.playSelect();
+		GameData.room = room;
+		if (playerHp != null && playerHp > 0)
+		{
+			GameData.playerHealth = playerHp;
+			GameData.maxPlayerHealth = playerHp;
+		}
+		else
+		{
+			GameData.playerHealth = 0;
+			GameData.maxPlayerHealth = 0;
+		}
+
+		trace('Starting fight room "$room"' + (playerHp != null ? ' with custom player HP: $playerHp' : ''));
 		FlxG.switchState(() -> new WalkingState(room));
 	}
 

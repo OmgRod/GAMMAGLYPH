@@ -16,20 +16,18 @@ class BaseFight implements FightController
 	public function onBattleStart(state:BattleState):Void
 	{
 		var cfg = getConfig();
-		if (state.bossSprite != null && cfg.spriteScale != 1.0)
+		if (state.bossSprite != null)
 		{
-			var bottomY = state.bossSprite.y + state.bossSprite.height;
-			var centerX = state.bossSprite.x + (state.bossSprite.width * 0.5);
-
-			state.bossSprite.scale.set(cfg.spriteScale, cfg.spriteScale);
-			state.bossSprite.updateHitbox();
-
-			state.bossSprite.x = centerX - (state.bossSprite.width * 0.5);
-			state.bossSprite.y = bottomY - state.bossSprite.height;
+			state.bossSprite.setSpriteScale(cfg.spriteScale);
 		}
 	}
 
 	public function onAttackStart(state:BattleState, attackId:String):Void {}
+
+	public function pickNextAttack(state:BattleState):Null<String>
+	{
+		return null;
+	}
 
 	public function onUpdate(state:BattleState, elapsed:Float):Void {}
 

@@ -24,6 +24,7 @@ class KingFight extends BaseFight
 			spriteScale: 1.2,
 			initialAttack: "diamond-vertical",
 			extremeAttack: "impossible",
+			soulMode: "red",
 			attacks: [
 				{ id: "diamond-vertical",  weight: 60 },
 				{ id: "spades-horizontal", weight: 50 },

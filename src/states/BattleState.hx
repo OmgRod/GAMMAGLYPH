@@ -1,20 +1,27 @@
 package states;
 
 import battle.AttackManager;
+import battle.BattleBullet;
 import battle.FightController;
 import battle.FightData;
 import battle.FightRegistry;
+import battle.PlayerBullet;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxRect;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import objects.BossSprite;
 import objects.Soul;
+#if MOBILE_HUD
+import ui.MobileBattleHUD;
+#end
 import ui.SpeechBubble;
 import ui.SpinWheel;
+import utils.Cursor;
 import utils.GameData;
 
 class BattleState extends FlxState
@@ -49,6 +56,7 @@ class BattleState extends FlxState
 	public var boxBounds:FlxRect;
 	public var bossSprite:BossSprite;
 	public var soul:Soul;
+	public var playerBullets:FlxTypedGroup<PlayerBullet>;
 
 	private var battleBg:FlxSprite;
 	private var bgFrame:Int = 1;
@@ -69,6 +77,10 @@ class BattleState extends FlxState
 
 	private var attacksRemainingInCycle:Int = 0;
 	private var flowTimer:FlxTimer;
+	private var pauseBtn:FlxSprite;
+	#if MOBILE_HUD
+	private var mobileHUD:MobileBattleHUD;
+	#end
 
 	public function new(?bossId:String = "king")
 	{
@@ -79,11 +91,26 @@ class BattleState extends FlxState
 	override public function create():Void
 	{
 		super.create();
+		persistentUpdate = false;
+		persistentDraw = true;
 
 		controller = FightRegistry.getController(bossId);
 		bossConfig = controller.getConfig();
 
-		GameData.initBossStats(bossId);
+		if (GameData.playerHealth <= 0)
+		{
+			GameData.playerHealth = bossConfig.defaultPlayerHealth;
+		}
+		if (GameData.maxPlayerHealth <= 0)
+		{
+			GameData.maxPlayerHealth = GameData.playerHealth;
+		}
+		GameData.initBossStats(bossId, bossConfig.defaultPlayerHealth);
+
+		var targetSoulMode = (bossConfig.soulMode != null && bossConfig.soulMode != "") ? bossConfig.soulMode : GameData.soulMode;
+		if (targetSoulMode == null || targetSoulMode == "") targetSoulMode = "red";
+		GameData.soulMode = targetSoulMode;
+
 		GameData.enemyHealth = bossConfig.maxHealth;
 		GameData.battlePhase = ENEMY;
 		GameData.canMoveSoul = true;
@@ -139,12 +166,17 @@ class BattleState extends FlxState
 		bossHpText.alignment = CENTER;
 		add(bossHpText);
 
+		playerBullets = new FlxTypedGroup<PlayerBullet>();
+		add(playerBullets);
+
 		soul = new Soul(
 			boxBounds.x + (boxBounds.width * 0.5) - 8,
 			boxBounds.y + (boxBounds.height * 0.5) - 8,
-			boxBounds
+			boxBounds,
+			GameData.soulMode
 		);
 		soul.onDeath = triggerGameOver;
+		soul.onShoot = (spawnX, spawnY, charged) -> spawnPlayerBullet(spawnX, spawnY, charged);
 		add(soul);
 
 		attackManager = new AttackManager(this);
@@ -157,6 +189,28 @@ class BattleState extends FlxState
 		add(spinWheel);
 
 		controller.onBattleStart(this);
+
+		pauseBtn = new FlxSprite(FlxG.width - 28, 8);
+		if (openfl.utils.Assets.exists("assets/costumes/pauseButton.png"))
+		{
+			pauseBtn.loadGraphic("assets/costumes/pauseButton.png");
+		}
+		else
+		{
+			pauseBtn.makeGraphic(20, 20, FlxColor.WHITE);
+		}
+		pauseBtn.scrollFactor.set(0, 0);
+		add(pauseBtn);
+
+		#if MOBILE_HUD
+		mobileHUD = new MobileBattleHUD();
+		mobileHUD.showShootButton = (GameData.soulMode == "yellow");
+		add(mobileHUD);
+
+		subStateClosed.add(function(_) {
+			if (mobileHUD != null) mobileHUD.setVisible(true);
+		});
+		#end
 
 		startInitialAttack();
 	}
@@ -175,6 +229,39 @@ class BattleState extends FlxState
 		}
 
 		super.update(elapsed);
+
+		#if MOBILE_HUD
+		if (mobileHUD != null && soul != null)
+		{
+			soul.hudMoveX             = mobileHUD.moveX;
+			soul.hudMoveY             = mobileHUD.moveY;
+			soul.hudShootJustPressed  = mobileHUD.shootJustPressed;
+			soul.hudShootPressed      = mobileHUD.shootPressed;
+			soul.hudShootJustReleased = mobileHUD.shootJustReleased;
+		}
+		#end
+		var pauseTriggered:Bool = FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.P;
+		if (FlxG.gamepads.lastActive != null && FlxG.gamepads.lastActive.justPressed.START)
+		{
+			pauseTriggered = true;
+		}
+		if (pauseBtn != null && Cursor.justPressed && Cursor.overlaps(pauseBtn))
+		{
+			pauseTriggered = true;
+		}
+
+		if (pauseTriggered && GameData.battlePhase != VICTORY && GameData.battlePhase != GAME_OVER)
+		{
+			#if MOBILE_HUD
+			if (mobileHUD != null) mobileHUD.setVisible(false);
+			#end
+			openSubState(new PauseSubState(true, bossId));
+		}
+
+		if (playerBullets != null && attackManager != null && attackManager.bullets != null)
+		{
+			FlxG.overlap(playerBullets, attackManager.bullets, onPlayerBulletHitEnemyBullet);
+		}
 
 		controller.onUpdate(this, elapsed);
 
@@ -202,6 +289,10 @@ class BattleState extends FlxState
 		if (attackManager != null)
 		{
 			attackManager.clearAll();
+		}
+		if (playerBullets != null)
+		{
+			playerBullets.forEachAlive(function(b:PlayerBullet) { b.kill(); });
 		}
 		super.destroy();
 	}
@@ -341,7 +432,11 @@ class BattleState extends FlxState
 		GameData.battlePhase = ENEMY;
 		GameData.canMoveSoul = true;
 
-		var attackId = FightRegistry.pickNextAttack(bossConfig, roundCount);
+		var attackId = (controller != null) ? controller.pickNextAttack(this) : null;
+		if (attackId == null)
+		{
+			attackId = FightRegistry.pickNextAttack(bossConfig, roundCount);
+		}
 		if (controller != null)
 		{
 			controller.onAttackStart(this, attackId);
@@ -352,6 +447,10 @@ class BattleState extends FlxState
 	private function onAttackFinished():Void
 	{
 		attackManager.clearAll();
+		if (playerBullets != null)
+		{
+			playerBullets.forEachAlive(function(b:PlayerBullet) { b.kill(); });
+		}
 
 		if (controller != null)
 		{
@@ -434,6 +533,46 @@ class BattleState extends FlxState
 		}
 	}
 
+	public function spawnPlayerBullet(spawnX:Float, spawnY:Float, charged:Bool):Void
+	{
+		if (playerBullets == null)
+			return;
+
+		var bullet = new PlayerBullet(spawnX, spawnY, charged, boxBounds.right + 20);
+		playerBullets.add(bullet);
+	}
+
+	private function onPlayerBulletHitEnemyBullet(pBullet:PlayerBullet, eBullet:BattleBullet):Void
+	{
+		if (!pBullet.alive || !eBullet.alive)
+			return;
+
+		if (!eBullet.isDestructible)
+			return;
+
+		if (eBullet.isPowerful)
+		{
+			if (pBullet.isCharged)
+			{
+				eBullet.kill();
+				FlxG.sound.play("assets/sounds/attacks/impact.wav", 0.7);
+			}
+			else
+			{
+				pBullet.kill();
+			}
+		}
+		else
+		{
+			eBullet.kill();
+			FlxG.sound.play("assets/sounds/attacks/impact.wav", 0.6);
+			if (!pBullet.isCharged)
+			{
+				pBullet.kill();
+			}
+		}
+	}
+
 	private function triggerVictory():Void
 	{
 		if (GameData.battlePhase == VICTORY) return;
@@ -441,6 +580,10 @@ class BattleState extends FlxState
 		GameData.canMoveSoul = false;
 		if (flowTimer != null) flowTimer.cancel();
 		attackManager.clearAll();
+		if (playerBullets != null)
+		{
+			playerBullets.forEachAlive(function(b:PlayerBullet) { b.kill(); });
+		}
 		if (activeBubble != null) activeBubble.dismiss();
 
 		controller.onBattleEnd(this, true);
@@ -454,6 +597,10 @@ class BattleState extends FlxState
 		GameData.canMoveSoul = false;
 		if (flowTimer != null) flowTimer.cancel();
 		attackManager.clearAll();
+		if (playerBullets != null)
+		{
+			playerBullets.forEachAlive(function(b:PlayerBullet) { b.kill(); });
+		}
 		if (activeBubble != null) activeBubble.dismiss();
 
 		controller.onBattleEnd(this, false);

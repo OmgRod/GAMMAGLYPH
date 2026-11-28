@@ -1,6 +1,7 @@
 package objects;
 
 import flixel.FlxSprite;
+import openfl.utils.Assets;
 
 enum BossAnimState
 {
@@ -15,6 +16,7 @@ class BossSprite extends FlxSprite
 	public var animState:BossAnimState = IDLE;
 	public var anchorCenterX:Float = 555;
 	public var anchorBottomY:Float = 285;
+	public var spriteScale:Float = 1.0;
 
 	private var idleFrames:Int = 4;
 	private var laughFrames:Int = 2;
@@ -51,6 +53,10 @@ class BossSprite extends FlxSprite
 				idleFrames = 4;
 				laughFrames = 4;
 				hurtFrames = 4;
+			case "spamton":
+				idleFrames = 3;
+				laughFrames = 1;
+				hurtFrames = 1;
 			default:
 				idleFrames = 1;
 				laughFrames = 1;
@@ -123,6 +129,15 @@ class BossSprite extends FlxSprite
 		};
 	}
 
+	public function setSpriteScale(newScale:Float):Void
+	{
+		this.spriteScale = newScale;
+		scale.set(spriteScale, spriteScale);
+		updateHitbox();
+		x = anchorCenterX - (width * 0.5);
+		y = anchorBottomY - height;
+	}
+
 	private function refreshFrame():Void
 	{
 		var path:String = switch (animState)
@@ -137,12 +152,19 @@ class BossSprite extends FlxSprite
 					: 'assets/costumes/enemies/battle/${bossId}/hurt${frameIndex}.png';
 		};
 
+		if (!Assets.exists(path))
+		{
+			path = 'assets/costumes/enemies/battle/${bossId}/idle1.png';
+		}
+
 		if (path != loadedKey)
 		{
 			loadedKey = path;
 			loadGraphic(path);
-			updateHitbox();
 		}
+
+		scale.set(spriteScale, spriteScale);
+		updateHitbox();
 
 		x = anchorCenterX - (width * 0.5);
 		y = anchorBottomY - height;
