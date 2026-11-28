@@ -99,6 +99,18 @@ class AttackManager extends FlxBasic
 				maxDrainWait = 4.0;
 				runRandomButtons();
 
+			case "queen-head":
+				maxDrainWait = 6.0;
+				runQueenHead();
+
+			case "stomp":
+				maxDrainWait = 5.0;
+				runStomp();
+
+			case "acid":
+				maxDrainWait = 5.0;
+				runAcid();
+
 			default:
 				runDiamondVertical(10.0, true);
 		}
@@ -323,9 +335,167 @@ class AttackManager extends FlxBasic
 		scheduleNextBurst();
 	}
 
-	private function spawnBullet(type:String, ?angleParam:Float = 0):Void
+	private function runQueenHead():Void
 	{
-		var bullet = new BattleBullet(state, type, angleParam);
+		var outerStep:Int = 0;
+
+		function runOuterLoop():Void
+		{
+			if (!isAttackRunning)
+				return;
+
+			if (outerStep >= 4)
+			{
+				spawningFinished = true;
+				return;
+			}
+
+			var innerStep:Int = 0;
+
+			function runInnerLoop():Void
+			{
+				if (!isAttackRunning)
+					return;
+
+				spawnBullet("queen-head");
+				innerStep++;
+
+				if (innerStep < 4)
+				{
+					var t = new FlxTimer().start(0.2, function(_)
+					{
+						runInnerLoop();
+					});
+					activeTimers.push(t);
+				}
+				else
+				{
+					outerStep++;
+					var waitOuter = new FlxTimer().start(5.0, function(_)
+					{
+						runOuterLoop();
+					});
+					activeTimers.push(waitOuter);
+				}
+			}
+
+			runInnerLoop();
+		}
+
+		runOuterLoop();
+	}
+
+	private function runStomp():Void
+	{
+		var singleCount:Int = 0;
+
+		function runSingleBoots():Void
+		{
+			if (!isAttackRunning)
+				return;
+
+			if (singleCount < 7)
+			{
+				spawnBullet("boot");
+				singleCount++;
+				var t = new FlxTimer().start(2.0, function(_)
+				{
+					runSingleBoots();
+				});
+				activeTimers.push(t);
+			}
+			else
+			{
+				runDoubleBoots(0);
+			}
+		}
+
+		runSingleBoots();
+	}
+
+	private function runDoubleBoots(pairCount:Int):Void
+	{
+		if (!isAttackRunning)
+			return;
+
+		if (pairCount >= 3)
+		{
+			spawningFinished = true;
+			return;
+		}
+
+		spawnBullet("boot");
+		spawnBullet("boot");
+
+		var t = new FlxTimer().start(2.0, function(_)
+		{
+			runDoubleBoots(pairCount + 1);
+		});
+		activeTimers.push(t);
+	}
+
+	private function runAcid():Void
+	{
+		var elapsedAttack:Float = 0;
+		var stepInterval:Float = 0.6;
+		var maxDuration:Float = 10.0;
+
+		function runCycle():Void
+		{
+			if (!isAttackRunning)
+				return;
+
+			if (elapsedAttack >= maxDuration)
+			{
+				var doneTimer = new FlxTimer().start(1.0, function(_)
+				{
+					spawningFinished = true;
+				});
+				activeTimers.push(doneTimer);
+				return;
+			}
+
+			var burstIdx:Int = 0;
+			function spawnThree():Void
+			{
+				if (!isAttackRunning)
+					return;
+
+				spawnBullet("acid");
+				burstIdx++;
+
+				if (burstIdx < 3)
+				{
+					var t = new FlxTimer().start(0.2, function(_)
+					{
+						spawnThree();
+					});
+					activeTimers.push(t);
+				}
+				else
+				{
+					elapsedAttack += stepInterval;
+					var afterBurst = new FlxTimer().start(0.2, function(_)
+					{
+						runCycle();
+					});
+					activeTimers.push(afterBurst);
+				}
+			}
+
+			spawnThree();
+		}
+
+		runCycle();
+	}
+
+	public function spawnBullet(type:String, ?angleParam:Float = 0, ?spawnX:Float, ?spawnY:Float):Void
+	{
+		var bullet = new BattleBullet(state, type, angleParam, this);
+		if (spawnX != null && spawnY != null)
+		{
+			bullet.setSpawnPosition(spawnX, spawnY);
+		}
 		bullets.add(bullet);
 	}
 

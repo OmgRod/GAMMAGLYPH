@@ -159,8 +159,7 @@ class WalkingState extends FlxState
 					{
 						id: "dialog",
 						imagePath: "assets/costumes/map/queenTrigger.png",
-                        onTrigger: () -> {}
-						// onTrigger: () -> queenController.triggerCutscene(this)
+						onTrigger: () -> queenController.triggerCutscene(this)
 					}
 				]
 			},

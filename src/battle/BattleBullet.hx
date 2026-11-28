@@ -5,6 +5,8 @@ import flixel.FlxSprite;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
+import flixel.util.FlxTimer;
+import openfl.utils.Assets;
 import states.BattleState;
 import utils.GameData;
 
@@ -15,9 +17,12 @@ class BattleBullet extends FlxSprite
 	private static inline var DIAMOND_HORIZ_GRAPHIC:String = "assets/costumes/attacks/diamondHorizontal.png";
 	private static inline var SPADE_GRAPHIC:String = "assets/costumes/attacks/spade.png";
 	private static inline var SCYTHE_GRAPHIC:String = "assets/costumes/attacks/scythe.png";
+	private static inline var ACID_GRAPHIC:String = "assets/costumes/attacks/acid.png";
+	private static inline var BOOT_GRAPHIC:String = "assets/costumes/attacks/boot.png";
 
 	private var state:BattleState;
 	private var attackType:String;
+	private var manager:AttackManager;
 	private var baseName:String;
 	private var damageAmount:Float = 10;
 
@@ -42,15 +47,24 @@ class BattleBullet extends FlxSprite
 	private var ringTimer:Float = 0;
 	private var ringMoving:Bool = false;
 
+	private var headPhase:String = "intro";
+	private var headTimer:Float = 0;
+	private var headStep:Int = 0;
+	private var headBulletDir:Float = 0;
+	private var miniHeadFrame:Int = 0;
+	private var miniHeadAnimTimer:Float = 0;
+	private var miniHeadFading:Bool = false;
+
 	private var alphaTween:FlxTween;
 	private var moveTween:FlxTween;
 	private var scaleTween:FlxTween;
 
-	public function new(state:BattleState, attackType:String, ?angleParam:Float = 0)
+	public function new(state:BattleState, attackType:String, ?angleParam:Float = 0, ?manager:AttackManager = null)
 	{
 		super();
 		this.state = state;
 		this.attackType = attackType;
+		this.manager = manager;
 
 		switch (attackType)
 		{
@@ -86,7 +100,25 @@ class BattleBullet extends FlxSprite
 
 			case "random-button":
 				initRandomButton();
+
+			case "queen-head":
+				initQueenHead();
+
+			case "mini-head":
+				initMiniHead(angleParam);
+
+			case "acid":
+				initAcid();
+
+			case "boot":
+				initBoot();
 		}
+	}
+
+	public function setSpawnPosition(flxX:Float, flxY:Float):Void
+	{
+		x = flxX;
+		y = flxY;
 	}
 
 	private inline function toFlixelX(scratchX:Float):Float
@@ -104,9 +136,22 @@ class BattleBullet extends FlxSprite
 		return (x - offset.x + (frameWidth * 0.5)) - (FlxG.width * 0.5);
 	}
 
-	/**
-	 * Tightens hitbox to a factor of current frame/scaled dimensions and centers offsets
-	 */
+	private function loadGraphicSafe(primaryPath:String, ?fallbackPath:String):Void
+	{
+		if (Assets.exists(primaryPath))
+		{
+			loadGraphic(primaryPath);
+		}
+		else if (fallbackPath != null && Assets.exists(fallbackPath))
+		{
+			loadGraphic(fallbackPath);
+		}
+		else
+		{
+			makeGraphic(32, 32, FlxColor.MAGENTA);
+		}
+	}
+
 	private function applyTightHitbox(scaleFactor:Float = 0.65):Void
 	{
 		updateHitbox();
@@ -244,6 +289,18 @@ class BattleBullet extends FlxSprite
 
 			case "random-button":
 				updateRandomButton(elapsed);
+
+			case "queen-head":
+				updateQueenHead(elapsed);
+
+			case "mini-head":
+				updateMiniHead(elapsed);
+
+			case "acid":
+				checkSoulDamage();
+
+			case "boot":
+				checkSoulDamage();
 		}
 	}
 
@@ -574,6 +631,307 @@ class BattleBullet extends FlxSprite
 		{
 			kill();
 		}
+	}
+
+	private function initQueenHead():Void
+	{
+		loadGraphicSafe("assets/costumes/attacks/queenHeads/start0.png", SPADE_GRAPHIC);
+		scale.set(1.75, 1.75);
+		applyTightHitbox(0.65);
+
+		damageAmount = GameData.attackNerfed ? 6 : 10;
+		alpha = 0;
+		angle = 0;
+
+		var spawnSide:Int = FlxG.random.int(1, 4);
+		var sx:Float = 0;
+		var sy:Float = 0;
+
+		switch (spawnSide)
+		{
+			case 1:
+				sx = FlxG.random.float(-260, 260);
+				sy = 200;
+			case 2:
+				sx = FlxG.random.float(-260, 260);
+				sy = -200;
+			case 3:
+				sx = -260;
+				sy = FlxG.random.float(-140, 140);
+			case 4:
+				sx = 260;
+				sy = FlxG.random.float(-140, 140);
+		}
+
+		x = toFlixelX(sx) + offset.x;
+		y = toFlixelY(sy) + offset.y;
+
+		headPhase = "fade_in";
+		headTimer = 0;
+		headStep = 0;
+		alphaTween = FlxTween.tween(this, {alpha: 1.0}, 1.0, {
+			ease: FlxEase.quadOut,
+			onComplete: function(_)
+			{
+				if (!alive || !exists) return;
+				headPhase = "laugh";
+				headTimer = 0;
+				headStep = 0;
+				loadGraphicSafe("assets/costumes/attacks/queenHeads/start1.png", SPADE_GRAPHIC);
+				scale.set(1.75, 1.75);
+				if (Assets.exists("assets/sounds/attacks/queenLaugh.ogg"))
+				{
+					FlxG.sound.play("assets/sounds/attacks/queenLaugh.ogg", 0.75);
+				}
+			}
+		});
+	}
+
+	private function updateQueenHead(elapsed:Float):Void
+	{
+		checkSoulDamage();
+
+		if (headPhase == "laugh")
+		{
+			headTimer += elapsed;
+			if (headStep < 8)
+			{
+				var isStart2:Bool = (headStep % 2 == 1);
+				var targetDur:Float = isStart2 ? 0.15 : 0.1;
+				if (headTimer >= targetDur)
+				{
+					headTimer -= targetDur;
+					headStep++;
+					if (headStep < 8)
+					{
+						var nextSprite:String = (headStep % 2 == 1)
+							? "assets/costumes/attacks/queenHeads/start2.png"
+							: "assets/costumes/attacks/queenHeads/start1.png";
+						loadGraphicSafe(nextSprite, SPADE_GRAPHIC);
+						scale.set(1.75, 1.75);
+					}
+				}
+			}
+			else
+			{
+				headPhase = "burst";
+				headTimer = 0;
+				headStep = 0;
+				headBulletDir = FlxG.random.float(0, 36);
+			}
+		}
+		else if (headPhase == "burst")
+		{
+			var centerX:Float = x - offset.x + (frameWidth * 0.5);
+			var centerY:Float = y - offset.y + (frameHeight * 0.5);
+
+			for (i in 0...10)
+			{
+				if (manager != null)
+				{
+					manager.spawnBullet("mini-head", headBulletDir, centerX, centerY);
+				}
+				headBulletDir += 36.0;
+			}
+
+			headPhase = "explode";
+			headTimer = 0;
+			headStep = 0;
+			loadGraphicSafe("assets/costumes/attacks/queenHeads/explode0.png", SPADE_GRAPHIC);
+			scale.set(1.75, 1.75);
+			if (Assets.exists("assets/sounds/attacks/queenHeadExplosion.ogg"))
+			{
+				FlxG.sound.play("assets/sounds/attacks/queenHeadExplosion.ogg", 0.75);
+			}
+		}
+		else if (headPhase == "explode")
+		{
+			headTimer += elapsed;
+			if (headStep < 4)
+			{
+				if (headTimer >= 0.2)
+				{
+					headTimer -= 0.2;
+					headStep++;
+					if (headStep < 4)
+					{
+						var nextExplode:String = (headStep % 2 == 1)
+							? "assets/costumes/attacks/queenHeads/explode1.png"
+							: "assets/costumes/attacks/queenHeads/explode0.png";
+						loadGraphicSafe(nextExplode, SPADE_GRAPHIC);
+						scale.set(1.75, 1.75);
+					}
+				}
+			}
+			else
+			{
+				headPhase = "fade_out";
+				alphaTween = FlxTween.tween(this, {alpha: 0.0}, 0.5, {
+					ease: FlxEase.linear,
+					onComplete: function(_)
+					{
+						kill();
+					}
+				});
+			}
+		}
+	}
+
+	private function initMiniHead(bulletDir:Float):Void
+	{
+		loadMiniHeadFrame(1);
+		scale.set(1.25, 1.25);
+		applyTightHitbox(0.65);
+
+		damageAmount = GameData.attackNerfed ? 6 : 10;
+		alpha = 1.0;
+		attackSpeed = 6.0;
+		miniHeadFrame = 0;
+		miniHeadAnimTimer = 0;
+		miniHeadFading = false;
+
+		angle = 0;
+		var rad:Float = (bulletDir - 90.0) * (Math.PI / 180.0);
+		dirX = Math.cos(rad);
+		dirY = Math.sin(rad);
+
+		x = (FlxG.width * 0.5) - (frameWidth * 0.5) + offset.x;
+		y = (FlxG.height * 0.5) - (frameHeight * 0.5) + offset.y;
+	}
+
+	private function loadMiniHeadFrame(frameNum:Int):Void
+	{
+		loadGraphicSafe('assets/costumes/attacks/queenMiniHeads/${frameNum}.png', SPADE_GRAPHIC);
+	}
+
+	private function updateMiniHead(elapsed:Float):Void
+	{
+		if (miniHeadFading)
+			return;
+
+		if (attackSpeed > 0)
+		{
+			miniHeadAnimTimer += elapsed;
+			if (miniHeadAnimTimer >= (1.0 / 15.0))
+			{
+				miniHeadAnimTimer = 0;
+				miniHeadFrame++;
+				var costumeNum:Int = 1 + (miniHeadFrame % 8);
+				loadMiniHeadFrame(costumeNum);
+			}
+
+			var step:Float = attackSpeed * SCRATCH_FPS * elapsed;
+			x += dirX * step;
+			y += dirY * step;
+
+			var decel:Float = FlxG.random.float(0.01, 0.05) * SCRATCH_FPS * elapsed;
+			attackSpeed = Math.max(0, attackSpeed - decel);
+
+			checkSoulDamage();
+
+			if (isOffScreen())
+			{
+				kill();
+			}
+		}
+		else
+		{
+			miniHeadFading = true;
+			alphaTween = FlxTween.tween(this, {alpha: 0.0}, 1.0, {
+				ease: FlxEase.quadIn,
+				onComplete: function(_)
+				{
+					kill();
+				}
+			});
+		}
+	}
+
+	private function initAcid():Void
+	{
+		loadGraphicSafe(ACID_GRAPHIC, DIAMOND_GRAPHIC);
+		scale.set(1.5, 1.5);
+		applyTightHitbox(0.65);
+
+		damageAmount = GameData.attackNerfed ? 6 : 10;
+		alpha = 1.0;
+
+		var scratchX:Float = FlxG.random.float(-132, 132);
+		var startScratchY:Float = 320;
+		var endScratchY:Float = -340;
+
+		x = toFlixelX(scratchX) + offset.x;
+		y = toFlixelY(startScratchY) + offset.y;
+
+		var targetFlxY:Float = toFlixelY(endScratchY) + offset.y;
+		var duration:Float = GameData.attackNerfed ? 3.8 : 3.0;
+
+		moveTween = FlxTween.tween(this, {y: targetFlxY}, duration, {
+			ease: FlxEase.quadIn,
+			onComplete: function(_)
+			{
+				kill();
+			}
+		});
+	}
+
+	private function initBoot():Void
+	{
+		loadGraphicSafe(BOOT_GRAPHIC, SPADE_GRAPHIC);
+		scale.set(3.0, 3.0);
+		applyTightHitbox(0.65);
+
+		damageAmount = GameData.attackNerfed ? 6 : 10;
+		alpha = 1.0;
+
+		var bootXOptions:Array<Float> = [-80, 0, 80];
+		var scratchX:Float = FlxG.random.getObject(bootXOptions);
+
+		x = toFlixelX(scratchX) + offset.x;
+		y = toFlixelY(370) + offset.y;
+
+		var yStep1:Float = toFlixelY(280) + offset.y;
+		var yStep2:Float = toFlixelY(-13) + offset.y;
+
+		moveTween = FlxTween.tween(this, {y: yStep1}, 0.15, {
+			ease: FlxEase.linear,
+			onComplete: function(_)
+			{
+				if (!alive || !exists) return;
+				if (Assets.exists("assets/sounds/attacks/punch.ogg"))
+				{
+					FlxG.sound.play("assets/sounds/attacks/punch.ogg", 0.75);
+				}
+
+				new FlxTimer().start(0.3, function(_)
+				{
+					if (!alive || !exists) return;
+					moveTween = FlxTween.tween(this, {y: yStep2}, 0.15, {
+						ease: FlxEase.quadIn,
+						onComplete: function(_)
+						{
+							if (!alive || !exists) return;
+							if (Assets.exists("assets/sounds/attacks/impact.ogg"))
+							{
+								FlxG.sound.play("assets/sounds/attacks/impact.ogg", 1.0);
+							}
+
+							new FlxTimer().start(0.1, function(_)
+							{
+								if (!alive || !exists) return;
+								alphaTween = FlxTween.tween(this, {alpha: 0.0}, 0.15, {
+									ease: FlxEase.quadIn,
+									onComplete: function(_)
+									{
+										kill();
+									}
+								});
+							});
+						}
+					});
+				});
+			}
+		});
 	}
 
 	override public function kill():Void

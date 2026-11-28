@@ -7,7 +7,7 @@ import utils.GameData;
 
 class Soul extends FlxSprite
 {
-	private static inline var MOVE_SPEED:Float = 175.0;
+	private static inline var MOVE_SPEED:Float = 95.0;
 	private static inline var FOCUS_SPEED:Float = 95.0;
 
 	public var soulMode:String = "red";
