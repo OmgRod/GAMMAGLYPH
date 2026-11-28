@@ -150,7 +150,7 @@ class SpamtonRoom extends BaseRoom
                 character: "sneo",
                 mood: "normal",
                 delay: 0.025 + (1 / 30)
-            }
+            },
 			{
 				text: "* Um, excuse me, Mr. Spamton?<wait=0.25><br>Those wires look awfully tangled...<wait=0.2> are you sure that's safe?",
 				character: "ral",
