@@ -134,29 +134,47 @@ class SpamtonRoom extends BaseRoom
 
 		state.dialogueBox.start([
 			{
-				text: "* HEY EVERY      !! IT'S ME!!!",
+				text: "* HEY EVERY      !! IT'S ME!!<br>EVERYBODY'S FAVORITE<wait=0.2> [[Number 1 Rated Salesman1997]]!!",
 				character: "sneo",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* [Placeholder dialogue line 2]",
+				text: "* ...Uh, Kris.<wait=0.25> Why is this weird little trash guy<br>hanging from the ceiling like a broken piñata?",
 				character: "sus",
-				mood: "happy",
+				mood: "confused",
 				delay: 0.025 + (1 / 30)
 			},
+            {
+                text: "* CAREFUL WITH THE [[Trash]] TALK,<wait=0.15> [Purple Lizard]!!<br>THIS IS A [[100% Genuine]]<wait=0.2> [[NEO]] BODY!!",
+                character: "sneo",
+                mood: "normal",
+                delay: 0.025 + (1 / 30)
+            }
 			{
-				text: "* [Placeholder dialogue line 3]",
+				text: "* Um, excuse me, Mr. Spamton?<wait=0.25><br>Those wires look awfully tangled...<wait=0.2> are you sure that's safe?",
 				character: "ral",
-				mood: "normal",
+				mood: "scared",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* NOW'S YOUR CHANCE TO BE A [[BIG SHOT]]!!",
+				text: "* SAFE?!<wait=0.2> KID, I'M PRACTICALLY<wait=0.15> [[Unlimited Bandwidth]]!!<br>WATCH ME FLY!!<wait=0.25> ...JUST AS SOON AS I<wait=0.2> [[Unstick]] MY SHOE!!",
 				character: "sneo",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
-			}
+			},
+            {
+                text: "* Yeah, alright, I've seen enough.<wait=0.2><br>Let's knock this guy off his strings!",
+                character: "sus",
+                mood: "angry",
+                delay: 0.025 + (1 / 30)
+            },
+            {
+                text: "* NOW'S YOUR CHANCE TO BE A<wait=0.2> [[BIG SHOT]]!!<br>[[Hyperlink Blocked.]]",
+                character: "sneo",
+                mood: "normal",
+                delay: 0.025 + (1 / 30)
+            }
 		], function()
 		{
 			startFight(state);

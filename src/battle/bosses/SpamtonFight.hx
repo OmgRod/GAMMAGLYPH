@@ -90,7 +90,7 @@ class SpamtonFight extends BaseFight
 
 		if (attackId == "impossible")
 		{
-			text = "IT'S TIME TO MAKE A VERY [Specil] DEAL!!";
+			text = "IT'S TIME TO MAKE A VERY [Special] DEAL!!";
 			size = MEDIUM;
 		}
 		else
@@ -101,7 +101,7 @@ class SpamtonFight extends BaseFight
 					text = "DON'T YOU WANNA BE A [BIG SHOT]?!";
 					size = MEDIUM;
 				case 2:
-					text = "WATCH ME FLY, [Mama]!!";
+					text = "CAN A [Little Sponge] DO THIS?";
 					size = SMALL;
 				case 3:
 					text = "CAN'T YOU SEE?! THIS BODY IS [200% Pure Freedom]!";
