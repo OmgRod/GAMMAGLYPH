@@ -879,7 +879,7 @@ class BattleBullet extends FlxSprite
 	{
 		loadGraphicSafe(BOOT_GRAPHIC, SPADE_GRAPHIC);
 		scale.set(3.0, 3.0);
-		applyTightHitbox(0.65);
+		updateHitbox();
 
 		damageAmount = GameData.attackNerfed ? 6 : 10;
 		alpha = 1.0;
@@ -887,14 +887,19 @@ class BattleBullet extends FlxSprite
 		var bootXOptions:Array<Float> = [-80, 0, 80];
 		var scratchX:Float = FlxG.random.getObject(bootXOptions);
 
-		x = toFlixelX(scratchX) + offset.x;
+		var baseFlxX:Float = toFlixelX(scratchX) + offset.x;
+		x = baseFlxX;
 		y = toFlixelY(370) + offset.y;
 
 		var yStep1:Float = toFlixelY(280) + offset.y;
+		var yWindup:Float = toFlixelY(292) + offset.y;
 		var yStep2:Float = toFlixelY(-13) + offset.y;
 
+		var telegraphHold:Float = GameData.attackNerfed ? 0.65 : 0.55;
+		var dropDuration:Float = GameData.attackNerfed ? 0.22 : 0.18;
+
 		moveTween = FlxTween.tween(this, {y: yStep1}, 0.15, {
-			ease: FlxEase.linear,
+			ease: FlxEase.quadOut,
 			onComplete: function(_)
 			{
 				if (!alive || !exists) return;
@@ -903,32 +908,36 @@ class BattleBullet extends FlxSprite
 					FlxG.sound.play("assets/sounds/attacks/punch.ogg", 0.75);
 				}
 
-				new FlxTimer().start(0.3, function(_)
-				{
-					if (!alive || !exists) return;
-					moveTween = FlxTween.tween(this, {y: yStep2}, 0.15, {
-						ease: FlxEase.quadIn,
-						onComplete: function(_)
-						{
-							if (!alive || !exists) return;
-							if (Assets.exists("assets/sounds/attacks/impact.ogg"))
-							{
-								FlxG.sound.play("assets/sounds/attacks/impact.ogg", 1.0);
-							}
+				moveTween = FlxTween.tween(this, {y: yWindup}, telegraphHold, {
+					ease: FlxEase.sineInOut,
+					onComplete: function(_)
+					{
+						if (!alive || !exists) return;
 
-							new FlxTimer().start(0.1, function(_)
+						moveTween = FlxTween.tween(this, {y: yStep2}, dropDuration, {
+							ease: FlxEase.quadIn,
+							onComplete: function(_)
 							{
 								if (!alive || !exists) return;
-								alphaTween = FlxTween.tween(this, {alpha: 0.0}, 0.15, {
-									ease: FlxEase.quadIn,
-									onComplete: function(_)
-									{
-										kill();
-									}
+								if (Assets.exists("assets/sounds/attacks/impact.ogg"))
+								{
+									FlxG.sound.play("assets/sounds/attacks/impact.ogg", 1.0);
+								}
+
+								new FlxTimer().start(0.12, function(_)
+								{
+									if (!alive || !exists) return;
+									alphaTween = FlxTween.tween(this, {alpha: 0.0}, 0.15, {
+										ease: FlxEase.quadIn,
+										onComplete: function(_)
+										{
+											kill();
+										}
+									});
 								});
-							});
-						}
-					});
+							}
+						});
+					}
 				});
 			}
 		});

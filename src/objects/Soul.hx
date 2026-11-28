@@ -2,13 +2,15 @@ package objects;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
 import utils.GameData;
 
 class Soul extends FlxSprite
 {
-	private static inline var MOVE_SPEED:Float = 95.0;
-	private static inline var FOCUS_SPEED:Float = 95.0;
+	private static inline var MOVE_SPEED:Float = 130.0;
+	private static inline var FOCUS_SPEED:Float = 130.0;
+	private static inline var POINTER_DEADZONE:Float = 3.0;
 
 	public var soulMode:String = "red";
 	public var isInvulnerable:Bool = false;
@@ -80,11 +82,6 @@ class Soul extends FlxSprite
 		var up = FlxG.keys.pressed.UP || FlxG.keys.pressed.W;
 		var down = FlxG.keys.pressed.DOWN || FlxG.keys.pressed.S;
 
-		if (left) moveX -= 1;
-		if (right) moveX += 1;
-		if (up) moveY -= 1;
-		if (down) moveY += 1;
-
 		var gamepad = FlxG.gamepads.lastActive;
 		if (gamepad != null)
 		{
@@ -106,10 +103,13 @@ class Soul extends FlxSprite
 			moveY *= invSqrt2;
 		}
 
+		var speed = (FlxG.keys.pressed.SHIFT || FlxG.keys.pressed.X) ? FOCUS_SPEED : MOVE_SPEED;
+		var stepX:Float = moveX * speed * elapsed;
+		var stepY:Float = moveY * speed * elapsed;
+
 		if (moveX == 0 && moveY == 0)
 		{
-			var pointerX:Float = 0;
-			var pointerY:Float = 0;
+			var targetWorld:FlxPoint = FlxPoint.get();
 			var hasPointer:Bool = false;
 
 			#if FLX_TOUCH
@@ -117,8 +117,7 @@ class Soul extends FlxSprite
 			{
 				if (touch.pressed)
 				{
-					pointerX = touch.x;
-					pointerY = touch.y;
+					touch.getWorldPosition(camera, targetWorld);
 					hasPointer = true;
 					break;
 				}
@@ -127,8 +126,7 @@ class Soul extends FlxSprite
 
 			if (!hasPointer && FlxG.mouse.pressed)
 			{
-				pointerX = FlxG.mouse.x;
-				pointerY = FlxG.mouse.y;
+				FlxG.mouse.getWorldPosition(camera, targetWorld);
 				hasPointer = true;
 			}
 
@@ -136,28 +134,37 @@ class Soul extends FlxSprite
 			{
 				var soulCenterX:Float = x + (width * 0.5);
 				var soulCenterY:Float = y + (height * 0.5);
-				var dx:Float = pointerX - soulCenterX;
-				var dy:Float = pointerY - soulCenterY;
+				var dx:Float = targetWorld.x - soulCenterX;
+				var dy:Float = targetWorld.y - soulCenterY;
 				var dist:Float = Math.sqrt(dx * dx + dy * dy);
 
-				if (dist > 8.0)
+				if (dist > POINTER_DEADZONE)
 				{
-					moveX = dx / dist;
-					moveY = dy / dist;
+					var maxStep:Float = speed * elapsed;
+					if (dist <= maxStep)
+					{
+						stepX = dx;
+						stepY = dy;
+					}
+					else
+					{
+						stepX = (dx / dist) * maxStep;
+						stepY = (dy / dist) * maxStep;
+					}
 				}
 			}
+
+			targetWorld.put();
 		}
 
 		if (GameData.invertControls)
 		{
-			moveX = -moveX;
-			moveY = -moveY;
+			stepX = -stepX;
+			stepY = -stepY;
 		}
 
-		var speed = (FlxG.keys.pressed.SHIFT || FlxG.keys.pressed.X) ? FOCUS_SPEED : MOVE_SPEED;
-
-		x += moveX * speed * elapsed;
-		y += moveY * speed * elapsed;
+		x += stepX;
+		y += stepY;
 	}
 
 	private function clampToBattleBox():Void

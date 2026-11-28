@@ -10,18 +10,13 @@
 	
 	<set name="SWF_VERSION" value="11.8" />
 
-	<icon path="assets/icons/icon16.png" size="16" />
-	<icon path="assets/icons/icon32.png" size="32" />
-	<icon path="assets/icons/icon48.png" size="48" />
-	<icon path="assets/icons/icon64.png" size="64" />
-	<icon path="assets/icons/icon128.png" size="128" />
-	<icon path="assets/icons/icon256.png" size="256" />
-	<icon path="assets/icons/icon512.png" size="512" />
+	<icon path="assets/icons/icon1920.png" />
+	<icon path="assets/icons/ouya.png" width="732" height="412" />
 	
 	<window width="640" height="480" fps="30" background="#000000" hardware="true" vsync="false" />
 
 	<!-- DEBUG STUFF  -->
-	<haxedef name="DEBUG_MAP" />
+	<!-- <haxedef name="DEBUG_MAP" /> -->
 	
 	<window if="html5" resizable="true" />
 	
@@ -33,7 +28,7 @@
 	<set name="HXCPP_COMPILE_THREADS" value="1" if="android" />
 	<set name="HXCPP_NO_PRECOMPILED_HEADERS" value="1" if="android" />
 	<set name="toolchain" value="clang" if="android" />
-	
+
 	<!-- _____________________________ Path Settings ____________________________ -->
 	
 	<set name="BUILD_DIR" value="export" />

@@ -68,7 +68,7 @@ class TitleState extends FlxState
 
 	private function createMenuButtons():Void
 	{
-		var secretUnlocked:Bool = GameData.wins >= 10;
+		var secretUnlocked:Bool = GameData.wins >= 5;
 
 		var items:Array<{label:String, callback:() -> Void, ?enabled:Bool}> = [
 			{
