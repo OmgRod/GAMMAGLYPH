@@ -12,4 +12,4 @@ currently being supported with security updates.
 
 ## Reporting a Vulnerability
 
-If you find a vulnerability, please let me know privately through email (rod@omgrod.me), Discord (@omgrod), or through GitHub's[private vulnerability reporting](https://github.com/OmgRod/GAMMAGLYPH/security/advisories/new) tool.
+If you find a vulnerability, please let me know privately through email (rod@omgrod.me), Discord (@omgrod), or through GitHub's [private vulnerability reporting](https://github.com/OmgRod/GAMMAGLYPH/security/advisories/new) tool.
