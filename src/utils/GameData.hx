@@ -61,6 +61,8 @@ class GameData
 		if (FlxG.save.data.wins == null) FlxG.save.data.wins = 0;
 		if (FlxG.save.data.spoilersAllowed == null) FlxG.save.data.spoilersAllowed = false;
 		if (FlxG.save.data.dogUnlocked == null) FlxG.save.data.dogUnlocked = false;
+		if (FlxG.save.data.bossWins == null) FlxG.save.data.bossWins = {};
+		if (FlxG.save.data.achievements == null) FlxG.save.data.achievements = [];
 
 		FlxG.save.data.launches++;
 		FlxG.save.flush();
@@ -74,7 +76,84 @@ class GameData
 		FlxG.save.data.wins = 0;
 		FlxG.save.data.spoilersAllowed = false;
 		FlxG.save.data.dogUnlocked = false;
+		FlxG.save.data.bossWins = {};
+		FlxG.save.data.achievements = [];
 		FlxG.save.flush();
+	}
+
+	public static function getBossWins(bossId:String):Int
+	{
+		if (FlxG.save.data.bossWins == null)
+			return 0;
+		var key = bossId.toLowerCase();
+		var val:Dynamic = Reflect.field(FlxG.save.data.bossWins, key);
+		return (val != null) ? cast val : 0;
+	}
+
+	public static function addBossWin(bossId:String):Void
+	{
+		if (FlxG.save.data.bossWins == null)
+			FlxG.save.data.bossWins = {};
+		var key = bossId.toLowerCase();
+		var current = getBossWins(key);
+		Reflect.setField(FlxG.save.data.bossWins, key, current + 1);
+		FlxG.save.flush();
+	}
+
+	public static function hasAchievement(id:String):Bool
+	{
+		if (FlxG.save.data.achievements == null)
+			return false;
+		var list:Array<String> = cast FlxG.save.data.achievements;
+		return list.indexOf(id.toLowerCase()) != -1;
+	}
+
+	public static function unlockAchievement(id:String):Bool
+	{
+		if (FlxG.save.data.achievements == null)
+			FlxG.save.data.achievements = [];
+		var list:Array<String> = cast FlxG.save.data.achievements;
+		var key = id.toLowerCase();
+		if (list.indexOf(key) != -1)
+			return false;
+		list.push(key);
+		FlxG.save.flush();
+		return true;
+	}
+
+	public static function exportSaveJson():String
+	{
+		return haxe.Json.stringify({
+			launches: launches,
+			wins: wins,
+			spoilersAllowed: spoilersAllowed,
+			dogUnlocked: dogUnlocked,
+			bossWins: FlxG.save.data.bossWins != null ? FlxG.save.data.bossWins : {},
+			achievements: FlxG.save.data.achievements != null ? FlxG.save.data.achievements : []
+		});
+	}
+
+	public static function importSaveJson(jsonStr:String):Bool
+	{
+		if (jsonStr == null || jsonStr == "")
+			return false;
+		try
+		{
+			var data:Dynamic = haxe.Json.parse(jsonStr);
+			if (data.launches != null) FlxG.save.data.launches = data.launches;
+			if (data.wins != null) FlxG.save.data.wins = data.wins;
+			if (data.spoilersAllowed != null) FlxG.save.data.spoilersAllowed = data.spoilersAllowed;
+			if (data.dogUnlocked != null) FlxG.save.data.dogUnlocked = data.dogUnlocked;
+			if (data.bossWins != null) FlxG.save.data.bossWins = data.bossWins;
+			if (data.achievements != null) FlxG.save.data.achievements = data.achievements;
+			FlxG.save.flush();
+			return true;
+		}
+		catch (e:Dynamic)
+		{
+			trace('[GameData] Failed to import save JSON: $e');
+			return false;
+		}
 	}
 
 	private static inline function get_launches():Int

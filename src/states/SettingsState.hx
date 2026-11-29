@@ -44,6 +44,16 @@ class SettingsState extends FlxState
 		statsBtn.y = 240 - (statsBtn.height / 2);
 		add(statsBtn);
 
+		#if NEWGROUNDS_ON
+		var cloudBtn = new TextButton(0, 0, "Cloud Saves (NG)", 16, UIHelper.FONT, () -> {
+			UIHelper.playSelect();
+			FlxG.switchState(() -> new CloudSaveState());
+		});
+		cloudBtn.screenCenter(FlxAxes.X);
+		cloudBtn.y = 205 - (cloudBtn.height / 2);
+		add(cloudBtn);
+		#end
+
 		resetBtn = new TextButton(0, 0, "Reset Player Data", 16, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			if (!resetConfirm)
@@ -70,6 +80,9 @@ class SettingsState extends FlxState
 
 		_nav = new MenuNav(() -> FlxG.switchState(() -> new TitleState()));
 		_nav.addButton(spoilersBtn);
+		#if NEWGROUNDS_ON
+		_nav.addButton(cloudBtn);
+		#end
 		_nav.addButton(statsBtn);
 		_nav.addButton(resetBtn);
 		_nav.addButton(backBtn);

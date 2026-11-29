@@ -28,6 +28,7 @@ private enum DialogueToken {
 
 class DialogueBox extends FlxGroup
 {
+	public static var closedTicks:Int = -1;
 	public var isActive(default, null):Bool = false;
 	public var isTop(default, null):Bool = false;
 
@@ -93,6 +94,11 @@ class DialogueBox extends FlxGroup
 		this.queue = lines.copy();
 		this.onComplete = onComplete;
 		this.isActive = true;
+		if (FlxG.state != null && FlxG.state.members.indexOf(this) != -1)
+		{
+			FlxG.state.remove(this, true);
+			FlxG.state.add(this);
+		}
 		setVisibleState(true);
 		nextLine();
 	}
@@ -394,6 +400,7 @@ class DialogueBox extends FlxGroup
 		stepTimer.cancel();
 		stopActiveVoiceSound();
 		isActive = false;
+		closedTicks = FlxG.game.ticks;
 		isTyping = false;
 		setVisibleState(false);
 

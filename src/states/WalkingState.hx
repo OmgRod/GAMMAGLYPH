@@ -20,9 +20,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import openfl.system.System;
 #end
-#if NEWGROUNDS_ON
-import utils.NewgroundsHelper;
-#end
+import utils.AchievementHelper;
 
 typedef SpecialHitboxConfig =
 {
@@ -568,9 +566,7 @@ class WalkingState extends FlxState
 
 			if (!noclip && FlxG.pixelPerfectOverlap(kris.hitbox, roomHitboxes))
 			{
-				#if NEWGROUNDS_ON
-				NewgroundsHelper.unlockMedal(94824);
-				#end
+				AchievementHelper.unlock("hitbox");
 				respawnPlayer();
 			}
 		}

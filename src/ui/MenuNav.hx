@@ -51,6 +51,8 @@ class MenuNav
 
 	public function update(elapsed:Float):Void
 	{
+		if (DialogueBox.closedTicks == FlxG.game.ticks)
+			return;
 		if (_items.length == 0)
 			return;
 

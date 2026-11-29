@@ -94,6 +94,13 @@ class TitleState extends FlxState
 					FlxG.switchState(() -> new CreditsState());
 				}
 			},
+			{
+				label: "Achievements",
+				callback: () -> {
+					UIHelper.playSelect();
+					FlxG.switchState(() -> new AchievementsState());
+				}
+			},
 			#if NEWGROUNDS_ON
 			{
 				label: "Leaderboard",

@@ -2,12 +2,16 @@ package utils;
 
 import flixel.FlxG;
 import flixel.FlxState;
+import states.AchievementsState;
 import states.CreditsState;
 import states.TitleState;
 import states.FightSelectState;
 import states.SettingsState;
 import states.StatsState;
+#if NEWGROUNDS_ON
 import states.LeaderboardState;
+import states.CloudSaveState;
+#end
 
 class MusicManager
 {
@@ -43,11 +47,15 @@ class MusicManager
 	private static function isMenuState(state:FlxState):Bool
 	{
 		return Std.isOfType(state, TitleState)
+			|| Std.isOfType(state, AchievementsState)
 			|| Std.isOfType(state, CreditsState)
 			|| Std.isOfType(state, SettingsState)
 			|| Std.isOfType(state, StatsState)
 			|| Std.isOfType(state, FightSelectState)
-			|| Std.isOfType(state, LeaderboardState);
+			#if NEWGROUNDS_ON
+			|| Std.isOfType(state, LeaderboardState)
+			|| Std.isOfType(state, CloudSaveState)
+			#end;
 	}
 
 	public static function playMenuTheme(volume:Float = 1.0):Void

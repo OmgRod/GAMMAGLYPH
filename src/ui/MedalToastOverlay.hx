@@ -49,7 +49,13 @@ class MedalToastOverlay extends Sprite
 	public static function show(medalName:String, medalDescription:String, ?icon:DisplayObject):Void
 	{
 		if (medalName == null || medalName == "")
+		{
+			#if NEWGROUNDS_ON
 			medalName = "Medal Unlocked!";
+			#else
+			medalName = "Achievement Unlocked!";
+			#end
+		}
 		if (medalDescription == null)
 			medalDescription = "";
 
@@ -59,6 +65,25 @@ class MedalToastOverlay extends Sprite
 			icon: icon
 		});
 		pumpQueue();
+	}
+
+	public static function showAchievement(achievementId:String, achievementName:String, achievementDescription:String):Void
+	{
+		var iconDisp:DisplayObject = null;
+		var iconPath:String = 'assets/medals/$achievementId.png';
+
+		if (Assets.exists(iconPath))
+		{
+			var bmpData:BitmapData = Assets.getBitmapData(iconPath);
+			if (bmpData != null)
+			{
+				var bmp = new Bitmap(bmpData);
+				bmp.smoothing = false;
+				iconDisp = bmp;
+			}
+		}
+
+		show(achievementName, achievementDescription, iconDisp);
 	}
     
     public static function showMedal(medalId:Int, medalName:String, medalDescription:String):Void
@@ -139,7 +164,11 @@ class MedalToastOverlay extends Sprite
 		titleField.x = textLeft;
 		titleField.y = 7;
 		titleField.width = textWidth;
+		#if NEWGROUNDS_ON
 		titleField.text = 'MEDAL: $medalName';
+		#else
+		titleField.text = 'ACHIEVEMENT: $medalName';
+		#end
 		addChild(titleField);
 
 		var descY:Float = titleField.y + titleField.textHeight + 4;

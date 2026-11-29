@@ -1,5 +1,6 @@
 package states;
 
+import utils.AchievementHelper;
 import utils.GameData;
 #if NEWGROUNDS_ON
 import utils.NewgroundsHelper;
@@ -15,6 +16,8 @@ class VictoryState extends BasePostBattleState
 	override public function create():Void
 	{
 		GameData.wins++;
+		GameData.addBossWin(bossId);
+		AchievementHelper.unlock(bossId);
 		#if NEWGROUNDS_ON
 		NewgroundsHelper.reportWin(bossId);
 		#end

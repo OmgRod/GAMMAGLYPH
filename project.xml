@@ -16,8 +16,10 @@
 	<window width="640" height="480" fps="30" background="#000000" hardware="true" vsync="false" />
 
 	<!-- DEBUG STUFF  -->
-	<!-- <haxedef name="DEBUG_MAP" /> -->
-	<!-- <haxedef name="MOBILE_HUD" /> -->
+	<haxedef name="DEBUG_MAP" />
+	<haxedef name="MOBILE_HUD" />
+	<!-- <haxedef name="PREVIEW_BOSSES" /> -->
+	<!-- <haxedef name="DISABLE_PROGRESSION" /> -->
 	
 	<window if="html5" resizable="true" />
 	
@@ -34,8 +36,7 @@
 	
 	<set name="BUILD_DIR" value="export" />
 	<source path="src" />
-	<assets path="assets" exclude="icons|medals" />
-	<assets path="assets/medals" if="NEWGROUNDS_ON" />
+	<assets path="assets" exclude="icons" />
 	
 	<!-- _______________________________ Libraries ______________________________ -->
 

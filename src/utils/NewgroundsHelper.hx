@@ -31,7 +31,7 @@ class NewgroundsHelper
 		};
 	}
 
-	public static function unlockMedal(medalId:Int):Void
+	public static function unlockMedal(medalId:Int, showToast:Bool = true):Void
 	{
 		if (!ENABLE_NEWGROUNDS || medalId == -1)
 			return;
@@ -44,7 +44,8 @@ class NewgroundsHelper
 			{
 				unlockAttempted.set(medalId, true);
 				medal.sendUnlock();
-				MedalToastOverlay.showMedal(medalId, medal.name, medal.description);
+				if (showToast)
+					MedalToastOverlay.showMedal(medalId, medal.name, medal.description);
 				trace('[Newgrounds] Sent unlock for medal $medalId');
 			}
 		}
@@ -95,9 +96,178 @@ class NewgroundsHelper
 			}
 		}
 
-		unlockMedal(getMedalIdForBoss(bossId));
 		#end
 
-		trace('[Newgrounds] Reported win for $bossId (medal ${getMedalIdForBoss(bossId)})');
+		trace('[Newgrounds] Reported win for $bossId');
+	}
+
+	public static function importMedalsToSave():Int
+	{
+		var imported:Int = 0;
+		#if NEWGROUNDS_ON
+		if (NG.core == null || !NG.core.loggedIn || NG.core.medals == null)
+			return 0;
+
+		for (def in AchievementHelper.ACHIEVEMENTS)
+		{
+			var medal = NG.core.medals.get(def.medalId);
+			if (medal != null && medal.unlocked)
+			{
+				if (GameData.unlockAchievement(def.id))
+					imported++;
+			}
+		}
+		#end
+		return imported;
+	}
+
+	private static var saveSlotsLoaded:Bool = false;
+
+	public static function saveToCloudSlot(slotId:Int, ?onComplete:(Bool, String) -> Void):Void
+	{
+		#if NEWGROUNDS_ON
+		if (NG.core == null || !NG.core.loggedIn || NG.core.saveSlots == null)
+		{
+			if (onComplete != null) onComplete(false, "Not logged in to Newgrounds.");
+			return;
+		}
+
+		var doSave = () -> {
+			var slot = NG.core.saveSlots.get(slotId);
+			if (slot == null)
+			{
+				if (onComplete != null) onComplete(false, 'Slot $slotId not found.');
+				return;
+			}
+			slot.save(GameData.exportSaveJson(), function(outcome)
+			{
+				switch (outcome)
+				{
+					case SUCCESS:
+						if (onComplete != null) onComplete(true, 'Saved to Slot $slotId!');
+					case FAIL(err):
+						if (onComplete != null) onComplete(false, 'Save failed: $err');
+				}
+			});
+		};
+
+		if (!saveSlotsLoaded)
+		{
+			NG.core.saveSlots.loadList(function(_)
+			{
+				saveSlotsLoaded = true;
+				doSave();
+			});
+		}
+		else
+		{
+			doSave();
+		}
+		#else
+		if (onComplete != null) onComplete(false, "Newgrounds is not enabled.");
+		#end
+	}
+
+	public static function loadFromCloudSlot(slotId:Int, ?onComplete:(Bool, String) -> Void):Void
+	{
+		#if NEWGROUNDS_ON
+		if (NG.core == null || !NG.core.loggedIn || NG.core.saveSlots == null)
+		{
+			if (onComplete != null) onComplete(false, "Not logged in to Newgrounds.");
+			return;
+		}
+
+		var doLoad = () -> {
+			var slot = NG.core.saveSlots.get(slotId);
+			if (slot == null)
+			{
+				if (onComplete != null) onComplete(false, 'Slot $slotId not found.');
+				return;
+			}
+			if (slot.isEmpty())
+			{
+				if (onComplete != null) onComplete(false, 'Slot $slotId is empty.');
+				return;
+			}
+			slot.load(function(outcome)
+			{
+				switch (outcome)
+				{
+					case SUCCESS(data):
+						if (GameData.importSaveJson(data))
+						{
+							importMedalsToSave();
+							if (onComplete != null) onComplete(true, 'Loaded Slot $slotId!');
+						}
+						else
+						{
+							if (onComplete != null) onComplete(false, 'Slot $slotId data invalid.');
+						}
+					case FAIL(err):
+						if (onComplete != null) onComplete(false, 'Load failed: $err');
+				}
+			});
+		};
+
+		if (!saveSlotsLoaded)
+		{
+			NG.core.saveSlots.loadList(function(_)
+			{
+				saveSlotsLoaded = true;
+				doLoad();
+			});
+		}
+		else
+		{
+			doLoad();
+		}
+		#else
+		if (onComplete != null) onComplete(false, "Newgrounds is not enabled.");
+		#end
+	}
+
+	public static function clearCloudSlot(slotId:Int, ?onComplete:(Bool, String) -> Void):Void
+	{
+		#if NEWGROUNDS_ON
+		if (NG.core == null || !NG.core.loggedIn || NG.core.saveSlots == null)
+		{
+			if (onComplete != null) onComplete(false, "Not logged in to Newgrounds.");
+			return;
+		}
+
+		var doClear = () -> {
+			var slot = NG.core.saveSlots.get(slotId);
+			if (slot == null)
+			{
+				if (onComplete != null) onComplete(false, 'Slot $slotId not found.');
+				return;
+			}
+			slot.clear(function(outcome)
+			{
+				switch (outcome)
+				{
+					case SUCCESS:
+						if (onComplete != null) onComplete(true, 'Cleared Slot $slotId!');
+					case FAIL(err):
+						if (onComplete != null) onComplete(false, 'Clear failed: $err');
+				}
+			});
+		};
+
+		if (!saveSlotsLoaded)
+		{
+			NG.core.saveSlots.loadList(function(_)
+			{
+				saveSlotsLoaded = true;
+				doClear();
+			});
+		}
+		else
+		{
+			doClear();
+		}
+		#else
+		if (onComplete != null) onComplete(false, "Newgrounds is not enabled.");
+		#end
 	}
 }

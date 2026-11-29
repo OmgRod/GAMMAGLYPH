@@ -3,8 +3,8 @@ package states;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
-import flixel.util.FlxAxes;
 import ui.BossButton;
+import ui.DialogueBox;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
@@ -19,11 +19,17 @@ typedef BossEntry = {
 
 class FightSelectState extends FlxState
 {
+	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
+	private static inline var BUTTON_SCALE:Float = 0.85;
+	private static inline var SIDE_MARGIN:Float = 48;
+	private static inline var MAX_SPACING:Float = 110;
+	private static inline var ROW1_Y:Float = 190;
+	private static inline var ROW2_Y:Float = 320;
+
 	private var background:FlxSprite;
 	private var backBtn:TextButton;
 	private var _nav:MenuNav;
-
-	private static inline var FONT_MAIN:String = "assets/fonts/determination.ttf";
+	private var dialogueBox:DialogueBox;
 
 	override public function create():Void
 	{
@@ -78,7 +84,21 @@ class FightSelectState extends FlxState
 				label: "Flowery",
 				spoiler: true,
 				onSelect: () -> playFail()
+			},
+			#if PREVIEW_BOSSES
+			{
+				id: "ch6-boss",
+				label: "CH6 Boss",
+				spoiler: true,
+				onSelect: () -> playFail()
+			},
+			{
+				id: "ch7-boss",
+				label: "CH7 Boss",
+				spoiler: true,
+				onSelect: () -> playFail()
 			}
+			#end
 		];
 
 		var row2:Array<BossEntry> = [
@@ -111,7 +131,21 @@ class FightSelectState extends FlxState
 				label: "Pink",
 				spoiler: true,
 				onSelect: () -> playFail()
+			},
+			#if PREVIEW_BOSSES
+			{
+				id: "ch6-secret",
+				label: "CH6 Secret Boss",
+				spoiler: true,
+				onSelect: () -> playFail()
+			},
+			{
+				id: "ch7-secret",
+				label: "CH7 Secret Boss",
+				spoiler: true,
+				onSelect: () -> playFail()
 			}
+			#end
 		];
 
 		var visiblePerRow:Int = 0;
@@ -119,35 +153,100 @@ class FightSelectState extends FlxState
 
 		_nav.cols = visiblePerRow > 0 ? visiblePerRow : 1;
 
-		spawnRow(row1, 190, spoilersAllowed);
-		spawnRow(row2, 320, spoilersAllowed);
+		spawnRow(row1, ROW1_Y, spoilersAllowed, row1, false);
+		spawnRow(row2, ROW2_Y, spoilersAllowed, row1, true);
+
+		dialogueBox = new DialogueBox();
+		add(dialogueBox);
 	}
 
-	private function spawnRow(entries:Array<BossEntry>, centerY:Float, spoilersAllowed:Bool):Void
+	private function isBossUnlocked(index:Int, row1:Array<BossEntry>, isSecretRow:Bool):{ unlocked:Bool, reason:String }
 	{
-		for (i in 0...entries.length)
+		#if DISABLE_PROGRESSION
+		return { unlocked: true, reason: "" };
+		#else
+		if (!isSecretRow)
 		{
-			var entry = entries[i];
-			if (entry.spoiler && !spoilersAllowed)
-				continue;
+			if (index == 0)
+				return { unlocked: true, reason: "" };
+			var prev = row1[index - 1];
+			var wins = GameData.getBossWins(prev.id);
+			if (wins >= 1)
+				return { unlocked: true, reason: "" };
+			var reqName = StringTools.replace(prev.label, "\n", " ");
+			return {
+				unlocked: false,
+				reason: '* To unlock this fight, defeat $reqName 1 time!'
+			};
+		}
+		else
+		{
+			if (index < row1.length)
+			{
+				var normalBoss = row1[index];
+				var wins = GameData.getBossWins(normalBoss.id);
+				if (wins >= 3)
+					return { unlocked: true, reason: "" };
+				var normalUnlocked = isBossUnlocked(index, row1, false).unlocked;
+				var reqName = normalUnlocked ? StringTools.replace(normalBoss.label, "\n", " ") : 'the Chapter ${index + 1} boss';
+				return {
+					unlocked: false,
+					reason: '* To unlock this secret fight, defeat $reqName 3 times! ($wins/3)'
+				};
+			}
+			return { unlocked: true, reason: "" };
+		}
+		#end
+	}
 
-			var centerX:Float = 100 + (i * 110);
+	private function spawnRow(entries:Array<BossEntry>, labelY:Float, spoilersAllowed:Bool, row1:Array<BossEntry>, isSecretRow:Bool):Void
+	{
+		var visibleEntries:Array<BossEntry> = [
+			for (entry in entries)
+				if (!entry.spoiler || spoilersAllowed) entry
+		];
+
+		var count:Int = visibleEntries.length;
+		if (count == 0) return;
+
+		var maxSpan:Float = FlxG.width - (SIDE_MARGIN * 2);
+		var spacing:Float = count > 1 ? Math.min(MAX_SPACING, maxSpan / (count - 1)) : 0;
+		var totalWidth:Float = spacing * (count - 1);
+		var startX:Float = (FlxG.width - totalWidth) * 0.5;
+
+		for (i in 0...count)
+		{
+			var entry = visibleEntries[i];
+			var centerX:Float = startX + (i * spacing);
+			var origIndex = entries.indexOf(entry);
+			var unlockInfo = isBossUnlocked(origIndex, row1, isSecretRow);
+			var displayLabel = unlockInfo.unlocked ? entry.label : "???";
+			var clickAction = unlockInfo.unlocked ? entry.onSelect : () -> {
+				UIHelper.playSelect();
+				dialogueBox.start([{ text: unlockInfo.reason }]);
+			};
+
 			var btn = new BossButton(
 				centerX,
-				centerY,
+				labelY,
 				'assets/costumes/enemies/fightSelect/${entry.id}.png',
-				entry.label,
+				displayLabel,
 				FONT_MAIN,
-				entry.onSelect
+				clickAction,
+				BUTTON_SCALE,
+				!unlockInfo.unlocked
 			);
 			add(btn);
-			_nav.addBossButton(btn, entry.onSelect);
+			_nav.addBossButton(btn, clickAction);
 		}
 	}
 
 	override public function update(elapsed:Float):Void
 	{
+		var wasDialogueActive = dialogueBox != null && dialogueBox.isActive;
 		super.update(elapsed);
+		if (wasDialogueActive || (dialogueBox != null && dialogueBox.isActive))
+			return;
 		if (_nav != null) _nav.update(elapsed);
 	}
 

@@ -26,14 +26,27 @@ class BossButton extends FlxGroup
 		iconPath:String,
 		text:String,
 		fontPath:String,
-		?onClick:() -> Void
+		?onClick:() -> Void,
+		buttonScale:Float = 0.85,
+		locked:Bool = false
 	)
 	{
 		super();
 
 		this.onClick = onClick;
 
-		label = new FlxText(centerX - 60, labelY, 120, text, 16);
+		if (locked)
+		{
+			defaultColor = 0xFF666666;
+			hoverColor = 0xFFAAAAAA;
+			pressedColor = 0xFF555555;
+		}
+
+		var labelWidth:Float = 120 * buttonScale;
+		var labelSize:Int = Math.round(16 * buttonScale);
+		var gap:Float = 6 * buttonScale;
+
+		label = new FlxText(centerX - (labelWidth * 0.5), labelY, labelWidth, text, labelSize);
 		label.font = fontPath;
 		label.color = defaultColor;
 		label.alignment = FlxTextAlign.CENTER;
@@ -45,8 +58,12 @@ class BossButton extends FlxGroup
 
 		icon = new FlxSprite();
 		icon.loadGraphic(iconPath);
-		icon.x = centerX - (icon.width / 2);
-		icon.y = labelY - 6 - icon.height;
+		if (locked)
+			icon.setColorTransform(0, 0, 0, 1, 0x55, 0x55, 0x55, 0);
+		icon.scale.set(buttonScale, buttonScale);
+		icon.updateHitbox();
+		icon.x = centerX - (icon.width * 0.5);
+		icon.y = labelY - gap - icon.height;
 		add(icon);
 
 		var left:Float = Math.min(icon.x, label.x);
