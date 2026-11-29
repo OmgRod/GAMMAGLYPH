@@ -33,7 +33,7 @@ class BossButton extends FlxGroup
 
 		this.onClick = onClick;
 
-		label = new FlxText(centerX - 52, labelY, 104, text, 16);
+		label = new FlxText(centerX - 60, labelY, 120, text, 16);
 		label.font = fontPath;
 		label.color = defaultColor;
 		label.alignment = FlxTextAlign.CENTER;

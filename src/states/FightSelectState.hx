@@ -64,7 +64,7 @@ class FightSelectState extends FlxState
 			{
 				id: "tenna",
 				label: "Tenna",
-				spoiler: true,
+				spoiler: false,
 				onSelect: () -> playFail()
 			},
 			{
