@@ -19,7 +19,7 @@
 	<!-- <haxedef name="DEBUG_MAP" /> -->
 	<!-- <haxedef name="MOBILE_HUD" /> -->
 	<!-- <haxedef name="PREVIEW_BOSSES" /> -->
-	<haxedef name="DISABLE_PROGRESSION" />
+	<!-- <haxedef name="DISABLE_PROGRESSION" /> -->
 	
 	<window if="html5" resizable="true" />
 	
