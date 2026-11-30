@@ -31,7 +31,7 @@ jobs:
           haxelib --always install hxcpp 4.3.2 --quiet
 
       - name: Compile Windows Build
-        run: haxelib run lime build windows
+        run: haxelib run lime build windows -final
 
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
@@ -78,9 +78,9 @@ jobs:
           SDK_VER=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || echo "")
           echo "Detected macOS SDK version: $SDK_VER"
           if [ -n "$SDK_VER" ]; then
-            haxelib run lime build mac -nosign "-DMACOSX_VER=$SDK_VER"
+            haxelib run lime build mac -nosign "-DMACOSX_VER=$SDK_VER" -final
           else
-            haxelib run lime build mac -nosign
+            haxelib run lime build mac -nosign -final
           fi
 
       - name: Upload macOS Artifact
@@ -119,7 +119,7 @@ jobs:
           haxelib --always install hxcpp 4.3.2 --quiet
 
       - name: Compile Linux Build
-        run: haxelib run lime build linux
+        run: haxelib run lime build linux -final
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
@@ -150,7 +150,7 @@ jobs:
           haxelib --always install newgrounds 2.0.3 --quiet
 
       - name: Compile HTML5 Build
-        run: haxelib run lime build html5
+        run: haxelib run lime build html5 -final
 
       - name: Upload HTML5 Artifact
         uses: actions/upload-artifact@v4
@@ -181,7 +181,7 @@ jobs:
           haxelib --always install newgrounds 2.0.3 --quiet
 
       - name: Compile HTML5 Newgrounds Build
-        run: haxelib run lime build html5 -D NEWGROUNDS_ON
+        run: haxelib run lime build html5 -D NEWGROUNDS_ON -final
 
       - name: Upload HTML5 Newgrounds Artifact
         uses: actions/upload-artifact@v4
@@ -239,7 +239,7 @@ jobs:
         env:
           ANDROID_NDK_ROOT: ${{ env.ANDROID_HOME }}/ndk/21.4.7075529
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/21.4.7075529
-        run: haxelib run lime build android -D ANDROID_SETUP
+        run: haxelib run lime build android -D ANDROID_SETUP -final
 
       - name: Locate and Stage Android APK
         run: |
@@ -289,7 +289,7 @@ jobs:
           haxelib --always install hxcpp 4.3.2 --quiet
 
       - name: Compile iOS Project
-        run: haxelib run lime build ios -nosign -D no-signing
+        run: haxelib run lime build ios -nosign -D no-signing -final
 
       - name: Package iOS IPA
         run: |

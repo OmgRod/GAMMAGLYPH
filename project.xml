@@ -4,7 +4,7 @@
 
 	<!-- _________________________ Application Settings _________________________ -->
 	
-	<app title="GAMMAGLYPH" file="GAMMAGLYPH" main="Main" version="2.0.0" company="OmgRod" package="com.omgrod.gammaglyph" />
+	<app title="GAMMAGLYPH" file="GAMMAGLYPH" main="Main" version="2.1.0" company="OmgRod" package="com.omgrod.gammaglyph" />
 	
 	<app preloader="flixel.system.FlxPreloader" />
 	
@@ -16,10 +16,10 @@
 	<window width="640" height="480" fps="30" background="#000000" hardware="true" vsync="false" />
 
 	<!-- DEBUG STUFF  -->
-	<haxedef name="DEBUG_MAP" />
-	<haxedef name="MOBILE_HUD" />
+	<!-- <haxedef name="DEBUG_MAP" /> -->
+	<!-- <haxedef name="MOBILE_HUD" /> -->
 	<!-- <haxedef name="PREVIEW_BOSSES" /> -->
-	<!-- <haxedef name="DISABLE_PROGRESSION" /> -->
+	<haxedef name="DISABLE_PROGRESSION" />
 	
 	<window if="html5" resizable="true" />
 	

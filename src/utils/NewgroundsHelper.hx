@@ -144,6 +144,7 @@ class NewgroundsHelper
 				switch (outcome)
 				{
 					case SUCCESS:
+						GameData.activeCloudSlot = slotId;
 						if (onComplete != null) onComplete(true, 'Saved to Slot $slotId!');
 					case FAIL(err):
 						if (onComplete != null) onComplete(false, 'Save failed: $err');
@@ -196,6 +197,7 @@ class NewgroundsHelper
 					case SUCCESS(data):
 						if (GameData.importSaveJson(data))
 						{
+							GameData.activeCloudSlot = slotId;
 							importMedalsToSave();
 							if (onComplete != null) onComplete(true, 'Loaded Slot $slotId!');
 						}
@@ -247,6 +249,8 @@ class NewgroundsHelper
 				switch (outcome)
 				{
 					case SUCCESS:
+						if (GameData.activeCloudSlot == slotId)
+							GameData.activeCloudSlot = 0;
 						if (onComplete != null) onComplete(true, 'Cleared Slot $slotId!');
 					case FAIL(err):
 						if (onComplete != null) onComplete(false, 'Clear failed: $err');

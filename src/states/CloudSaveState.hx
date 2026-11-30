@@ -1,5 +1,6 @@
 package states;
 
+#if NEWGROUNDS_ON
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
@@ -8,12 +9,14 @@ import flixel.util.FlxColor;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
+import utils.GameData;
 import utils.NewgroundsHelper;
 
 class CloudSaveState extends FlxState
 {
 	private var _nav:MenuNav;
 	private var statusText:FlxText;
+	private var activeSlotText:FlxText;
 
 	override public function create():Void
 	{
@@ -23,11 +26,18 @@ class CloudSaveState extends FlxState
 		bg.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		add(bg);
 
-		var title = new FlxText(0, 18, FlxG.width, "NEWGROUNDS CLOUD SAVES", 28);
+		var title = new FlxText(0, 14, FlxG.width, "NEWGROUNDS CLOUD SAVES", 28);
 		title.color = FlxColor.YELLOW;
 		title.alignment = FlxTextAlign.CENTER;
 		UIHelper.stylePixelText(title);
 		add(title);
+
+		activeSlotText = new FlxText(0, 48, FlxG.width, "", 14);
+		activeSlotText.color = FlxColor.CYAN;
+		activeSlotText.alignment = FlxTextAlign.CENTER;
+		UIHelper.stylePixelText(activeSlotText);
+		add(activeSlotText);
+		updateActiveSlotText();
 
 		statusText = new FlxText(20, 355, FlxG.width - 40, "Select a slot to save, load, or clear.", 14);
 		statusText.color = 0xFFCCCCCC;
@@ -116,6 +126,13 @@ class CloudSaveState extends FlxState
 	{
 		statusText.text = msg;
 		statusText.color = color;
+		updateActiveSlotText();
+	}
+
+	private function updateActiveSlotText():Void
+	{
+		var slot = GameData.activeCloudSlot;
+		activeSlotText.text = slot > 0 ? 'Active Slot: Slot $slot' : "Active Slot: None (Local)";
 	}
 
 	override public function update(elapsed:Float):Void
@@ -130,3 +147,4 @@ class CloudSaveState extends FlxState
 		super.destroy();
 	}
 }
+#end

@@ -63,6 +63,9 @@ class GameData
 		if (FlxG.save.data.dogUnlocked == null) FlxG.save.data.dogUnlocked = false;
 		if (FlxG.save.data.bossWins == null) FlxG.save.data.bossWins = {};
 		if (FlxG.save.data.achievements == null) FlxG.save.data.achievements = [];
+		#if NEWGROUNDS_ON
+		if (FlxG.save.data.activeCloudSlot == null) FlxG.save.data.activeCloudSlot = 0;
+		#end
 
 		FlxG.save.data.launches++;
 		FlxG.save.flush();
@@ -78,8 +81,27 @@ class GameData
 		FlxG.save.data.dogUnlocked = false;
 		FlxG.save.data.bossWins = {};
 		FlxG.save.data.achievements = [];
+		#if NEWGROUNDS_ON
+		FlxG.save.data.activeCloudSlot = 0;
+		#end
 		FlxG.save.flush();
 	}
+
+	#if NEWGROUNDS_ON
+	public static var activeCloudSlot(get, set):Int;
+
+	private static inline function get_activeCloudSlot():Int
+	{
+		return (FlxG.save.data.activeCloudSlot != null) ? FlxG.save.data.activeCloudSlot : 0;
+	}
+
+	private static inline function set_activeCloudSlot(value:Int):Int
+	{
+		FlxG.save.data.activeCloudSlot = value;
+		FlxG.save.flush();
+		return value;
+	}
+	#end
 
 	public static function getBossWins(bossId:String):Int
 	{

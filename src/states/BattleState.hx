@@ -111,6 +111,7 @@ class BattleState extends FlxState
 		if (targetSoulMode == null || targetSoulMode == "") targetSoulMode = "red";
 		GameData.soulMode = targetSoulMode;
 
+		GameData.originalBossHealth = bossConfig.maxHealth;
 		GameData.enemyHealth = bossConfig.maxHealth;
 		GameData.battlePhase = ENEMY;
 		GameData.canMoveSoul = true;

@@ -6,13 +6,14 @@
 
 - Added Tenna fight
 - Added a progression system - to unlock a boss, you need to beat the previous one first
-- Added medals to all platforms (as in-game achievements)
+- Added in-game achievements
 - [NEWGROUNDS] Added cloud saving support
 
 ### BUGFIXES
 
 - Fixed Jackenstein's name being cut off in the fight select screen
 - Fixed a bug where closing a textbox also triggers the menu navigation system to press the currently selected button (causing the textbox to appear again)
+- Added back the dark fountain background in King's fight
 
 ## v2.0
 
@@ -23,7 +24,7 @@
 - [NEWGROUNDS] Added new medals to collect
 - Added "Reset Player Data" button in settings menu
 - Added game launches in stats menu
-- Added partial gamepad support
+- Added full gamepad support
 - Added Soul damage indicator
 - Added the ability to skip dialogue
 - Added the ability to skip the splash screen

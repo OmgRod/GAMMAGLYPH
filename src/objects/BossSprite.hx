@@ -24,6 +24,8 @@ class BossSprite extends FlxSprite
 
 	private var frameIndex:Int = 1;
 	private var animTimer:Float = 0;
+	private var loopsRemaining:Int = 0;
+	private var tennaTickCounter:Int = 0;
 	private var stateDurationTimer:Float = 0;
 	private var loadedKey:String = "";
 
@@ -57,6 +59,10 @@ class BossSprite extends FlxSprite
 				idleFrames = 3;
 				laughFrames = 1;
 				hurtFrames = 1;
+			case "tenna":
+				idleFrames = 93;
+				laughFrames = 7;
+				hurtFrames = 82;
 			default:
 				idleFrames = 1;
 				laughFrames = 1;
@@ -78,7 +84,17 @@ class BossSprite extends FlxSprite
 		animState = LAUGH;
 		frameIndex = 1;
 		animTimer = 0;
-		stateDurationTimer = duration;
+		if (bossId == "tenna")
+		{
+			stateDurationTimer = 0;
+			loopsRemaining = 3;
+			tennaTickCounter = 0;
+		}
+		else
+		{
+			stateDurationTimer = duration;
+			loopsRemaining = 0;
+		}
 		refreshFrame();
 	}
 
@@ -87,7 +103,16 @@ class BossSprite extends FlxSprite
 		animState = HURT;
 		frameIndex = 1;
 		animTimer = 0;
-		stateDurationTimer = duration;
+		if (bossId == "tenna")
+		{
+			stateDurationTimer = 0;
+			loopsRemaining = 1;
+		}
+		else
+		{
+			stateDurationTimer = duration;
+			loopsRemaining = 0;
+		}
 		refreshFrame();
 	}
 
@@ -103,6 +128,40 @@ class BossSprite extends FlxSprite
 				playIdle();
 				return;
 			}
+		}
+
+		if (bossId == "tenna")
+		{
+			if (animState == LAUGH)
+			{
+				tennaTickCounter++;
+				if (tennaTickCounter < 2)
+					return;
+				tennaTickCounter = 0;
+			}
+			var maxFrames:Int = getMaxFramesForState();
+			if (maxFrames > 1)
+			{
+				if (frameIndex >= maxFrames)
+				{
+					if (animState != IDLE && loopsRemaining > 0)
+					{
+						loopsRemaining--;
+						if (loopsRemaining <= 0)
+						{
+							playIdle();
+							return;
+						}
+					}
+					frameIndex = 1;
+				}
+				else
+				{
+					frameIndex++;
+				}
+				refreshFrame();
+			}
+			return;
 		}
 
 		var frameDelay:Float = (animState == IDLE) ? 0.14 : 0.1;

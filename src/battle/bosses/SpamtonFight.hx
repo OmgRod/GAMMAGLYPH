@@ -36,7 +36,6 @@ class SpamtonFight extends BaseFight
 				{ id: "spam-mail",     weight: 50 },
 				{ id: "heart-attack",  weight: 45 },
 				{ id: "call-for-you",  weight: 65 },
-				{ id: "spamtons-face", weight: 45 },
 				{ id: "power-of-neo",  weight: 10 }
 			]
 		};
