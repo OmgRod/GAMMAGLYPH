@@ -21,6 +21,7 @@ import flixel.util.FlxColor;
 import openfl.system.System;
 #end
 import utils.AchievementHelper;
+import utils.Cursor;
 
 typedef SpecialHitboxConfig =
 {
