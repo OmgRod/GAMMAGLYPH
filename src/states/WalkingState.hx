@@ -283,7 +283,7 @@ class WalkingState extends FlxState
 		{
 			pauseTriggered = true;
 		}
-		if (pauseBtn != null && FlxG.mouse.justPressed && FlxG.mouse.overlaps(pauseBtn))
+		if (pauseBtn != null && Cursor.justPressed && Cursor.overlaps(pauseBtn))
 		{
 			pauseTriggered = true;
 		}

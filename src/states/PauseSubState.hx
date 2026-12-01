@@ -152,13 +152,13 @@ class PauseSubState extends FlxSubState
 
 	override public function update(elapsed:Float):Void
 	{
-		super.update(elapsed);
-
 		if (_openGuard > 0)
 		{
 			_openGuard -= elapsed;
 			return;
 		}
+
+		super.update(elapsed);
 
 		if (_nav != null) _nav.update(elapsed);
 
