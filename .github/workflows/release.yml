@@ -1,0 +1,57 @@
+name: Release GAMMAGLYPH
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Update tag (used as release name and tag)'
+        required: true
+        default: 'v1.0'
+        type: string
+      description:
+        description: 'Release description (supports Markdown)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Stage Release Files
+        run: |
+          mkdir -p release-files
+
+          for dir in windows-build macos-build linux-build html5-standard-build html5-newgrounds-build; do
+            if [ -d "artifacts/$dir" ]; then
+              (cd "artifacts/$dir" && zip -qr "../../release-files/gammaglyph-${dir%-build}.zip" .)
+            fi
+          done
+
+          cp artifacts/ios-ipa/gammaglyph.ipa release-files/
+          cp artifacts/android-build/gammaglyph-unsigned.apk release-files/
+          cp artifacts/android-signed-apk/gammaglyph-signed.apk release-files/
+          cp artifacts/android-signed-aab/gammaglyph-googleplay.aab release-files/
+
+          ls -lh release-files/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
+          body: ${{ inputs.description }}
+          files: release-files/*
