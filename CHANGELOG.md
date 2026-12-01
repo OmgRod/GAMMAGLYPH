@@ -4,7 +4,7 @@
 
 ### ADDITIONS
 
-- Added Tenna fight
+- Added Tenna & The Roaring Knight fights
 - Added a progression system - to unlock a boss, you need to beat the previous one first
 - Added in-game achievements
 - [NEWGROUNDS] Added cloud saving support
@@ -14,6 +14,7 @@
 - Fixed Jackenstein's name being cut off in the fight select screen
 - Fixed a bug where closing a textbox also triggers the menu navigation system to press the currently selected button (causing the textbox to appear again)
 - Added back the dark fountain background in King's fight
+- Fixed the pause button on mobile
 
 ## v2.0
 
