@@ -23,7 +23,8 @@ for ext in extensions/*/; do
   echo "Building extension: $ext for $TARGET"
   if [ "$TARGET" = "mac" ]; then
     haxelib run lime rebuild "$ext" mac
-    haxelib run lime rebuild "$ext" mac -arm64
+    haxelib run lime rebuild "$ext" mac -DHXCPP_ARM64
+    ls -la "${ext}ndll/" || true
   else
     haxelib run lime rebuild "$ext" "$TARGET"
   fi
