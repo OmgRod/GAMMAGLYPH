@@ -29,13 +29,13 @@ for ext in extensions/*/; do
     haxelib run lime rebuild "$ext" "$TARGET"
   fi
 
-  if [ "$TARGET" = "windows" ]; then
-    name="$(basename "$ext")"
-    for arch in Windows Windows64; do
-      ndll_dir="${ext}ndll/${arch}"
-      if [ -f "${ndll_dir}/${name}-19.ndll" ] && [ ! -f "${ndll_dir}/${name}.ndll" ]; then
-        cp "${ndll_dir}/${name}-19.ndll" "${ndll_dir}/${name}.ndll"
+  name="$(basename "$ext")"
+  for arch_dir in "${ext}ndll/"*/; do
+    [ -d "$arch_dir" ] || continue
+    for suffixed in "${arch_dir}${name}-19.ndll" "${arch_dir}${name}-64.ndll"; do
+      if [ -f "$suffixed" ] && [ ! -f "${arch_dir}${name}.ndll" ]; then
+        cp "$suffixed" "${arch_dir}${name}.ndll"
       fi
     done
-  fi
+  done
 done
