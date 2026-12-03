@@ -206,9 +206,6 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Configure Android NDK & Lime
-        run: bash .github/scripts/android-setup.sh
-
       - name: Setup Haxe
         uses: krdlab/setup-haxe@v1
         with:
@@ -216,6 +213,9 @@ jobs:
 
       - name: Install Haxelibs
         run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
+
+      - name: Configure Android NDK & Lime
+        run: bash .github/scripts/android-setup.sh
 
       - name: Build and Sign Android APK
         env:
@@ -250,9 +250,6 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Configure Android NDK & Lime
-        run: bash .github/scripts/android-setup.sh
-
       - name: Setup Haxe
         uses: krdlab/setup-haxe@v1
         with:
@@ -260,6 +257,9 @@ jobs:
 
       - name: Install Haxelibs
         run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
+
+      - name: Configure Android NDK & Lime
+        run: bash .github/scripts/android-setup.sh
 
       - name: Build and Sign Android AAB
         env:
