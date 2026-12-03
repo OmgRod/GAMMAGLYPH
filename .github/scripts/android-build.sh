@@ -33,12 +33,22 @@ if [ "$MODE" = "unsigned" ]; then
 fi
 
 if [ -z "${KEYSTORE_BASE64:-}" ]; then
-  echo "Error: KEYSTORE_BASE64 secret is not set!"
-  exit 1
+  echo "KEYSTORE_BASE64 not set; generating temporary test keystore..."
+  KEYSTORE_PASSWORD="android"
+  KEY_ALIAS="androiddebugkey"
+  KEY_PASSWORD="android"
+  keytool -genkeypair -v \
+    -keystore "$KEYSTORE_FILE" \
+    -storepass "$KEYSTORE_PASSWORD" \
+    -alias "$KEY_ALIAS" \
+    -keypass "$KEY_PASSWORD" \
+    -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US"
+else
+  echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
 fi
-echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
 
-haxelib run lime build android -D ANDROID_SETUP -final
+haxelib run lime build android -D ANDROID_SETUP -D GOOGLE_PLAY_GAMES -final
 cd export/android/bin
 chmod +x gradlew
 

@@ -6,6 +6,7 @@ typedef AchievementDef =
 {
 	var id:String;
 	var medalId:Int;
+	@:optional var googlePlayId:String;
 	var name:String;
 	var description:String;
 }
@@ -105,6 +106,11 @@ class AchievementHelper
 
 		#if NEWGROUNDS_ON
 		NewgroundsHelper.unlockMedal(def.medalId, false);
+		#end
+
+		#if (android && GOOGLE_PLAY_GAMES)
+		if (def.googlePlayId != null && def.googlePlayId.length > 0)
+			Google_play_games.unlockAchievement(def.googlePlayId);
 		#end
 	}
 }

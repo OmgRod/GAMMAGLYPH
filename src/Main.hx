@@ -28,6 +28,14 @@ class Main extends Sprite
 		initSaveData();
 		initNewgrounds();
 		initDiscordRPC();
+		initGooglePlayGames();
+	}
+
+	private function initGooglePlayGames():Void
+	{
+		#if (android && GOOGLE_PLAY_GAMES)
+		Google_play_games.init();
+		#end
 	}
 
 	private function initDiscordRPC():Void
