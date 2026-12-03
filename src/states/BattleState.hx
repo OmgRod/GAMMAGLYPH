@@ -98,6 +98,16 @@ class BattleState extends FlxState
 		controller = FightRegistry.getController(bossId);
 		bossConfig = controller.getConfig();
 
+		#if desktop
+		utils.DiscordRPC.setPresence({
+			details: "Fighting " + bossConfig.name,
+			state: "In Battle",
+			largeImageKey: "icon",
+			largeImageText: "GAMMAGLYPH",
+			startTimestamp: Date.now().getTime() / 1000
+		});
+		#end
+
 		if (GameData.playerHealth <= 0)
 		{
 			GameData.playerHealth = bossConfig.defaultPlayerHealth;

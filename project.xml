@@ -38,6 +38,7 @@
 	<haxelib name="flixel-addons" />
 	<haxelib name="flixel-ui" />
 	<haxelib name="newgrounds" if="NEWGROUNDS_ON" />
+	<haxelib name="hxdiscord_rpc" if="desktop" />
 	
 	<!-- ______________________________ Haxedefines _____________________________ -->
 	

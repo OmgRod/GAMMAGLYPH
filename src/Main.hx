@@ -7,6 +7,7 @@ import states.SplashState;
 import utils.Cursor;
 import utils.GameData;
 import utils.DebugSettings;
+import utils.DiscordRPC;
 import utils.MusicManager;
 #if NEWGROUNDS_ON
 import io.newgrounds.NG;
@@ -27,6 +28,24 @@ class Main extends Sprite
 
 		initSaveData();
 		initNewgrounds();
+		initDiscordRPC();
+	}
+
+	private function initDiscordRPC():Void
+	{
+		#if desktop
+		DiscordRPC.init("1578119587407335476");
+		DiscordRPC.setPresence({
+			details: "Starting GAMMAGLYPH",
+			largeImageKey: "icon",
+			largeImageText: "GAMMAGLYPH",
+			startTimestamp: Date.now().getTime() / 1000
+		});
+		lime.app.Application.current.onExit.add(function(_)
+		{
+			DiscordRPC.shutdown();
+		});
+		#end
 	}
 
 	private function initSaveData():Void

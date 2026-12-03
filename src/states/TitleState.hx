@@ -10,6 +10,7 @@ import ui.DialogueBox;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
+import utils.DiscordRPC;
 import utils.GameData;
 
 class TitleState extends FlxState
@@ -32,6 +33,14 @@ class TitleState extends FlxState
 	override public function create():Void
 	{
 		super.create();
+
+		#if desktop
+		DiscordRPC.setPresence({
+			details: "Title Screen",
+			largeImageKey: "icon",
+			largeImageText: "GAMMAGLYPH"
+		});
+		#end
 
 		FlxG.mouse.visible = true;
 

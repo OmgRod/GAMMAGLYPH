@@ -24,6 +24,11 @@
       "name": "newgrounds",
       "type": "haxelib",
       "version": null
+    },
+    {
+      "name": "hxdiscord_rpc",
+      "type": "haxelib",
+      "version": null
     }
   ]
 }

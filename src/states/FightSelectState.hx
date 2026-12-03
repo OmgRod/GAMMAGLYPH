@@ -8,6 +8,7 @@ import ui.DialogueBox;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
+import utils.DiscordRPC;
 import utils.GameData;
 import utils.DebugSettings;
 
@@ -35,6 +36,14 @@ class FightSelectState extends FlxState
 	override public function create():Void
 	{
 		super.create();
+
+		#if desktop
+		DiscordRPC.setPresence({
+			details: "Selecting a Fight",
+			largeImageKey: "icon",
+			largeImageText: "GAMMAGLYPH"
+		});
+		#end
 
 		background = new FlxSprite();
 		background.loadGraphic("assets/costumes/fightSelect.png");
