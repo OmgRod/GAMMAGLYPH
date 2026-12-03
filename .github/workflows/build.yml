@@ -188,93 +188,93 @@ jobs:
           path: export/gammaglyph-unsigned.apk
           if-no-files-found: error
 
-  # build-android-signed-apk:
-  #   name: Android (Signed APK)
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
+  build-android-signed-apk:
+    name: Android (Signed APK)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  #     - name: Setup Java JDK
-  #       uses: actions/setup-java@v4
-  #       with:
-  #         distribution: temurin
-  #         java-version: 17
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-  #     - name: Setup Android SDK & NDK
-  #       uses: android-actions/setup-android@v3
-  #       with:
-  #         packages: 'platform-tools'
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
-  #     - name: Configure Android NDK & Lime
-  #       run: bash .github/scripts/android-setup.sh
+      - name: Configure Android NDK & Lime
+        run: bash .github/scripts/android-setup.sh
 
-  #     - name: Setup Haxe
-  #       uses: krdlab/setup-haxe@v1
-  #       with:
-  #         haxe-version: 4.3.7
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
 
-  #     - name: Install Haxelibs
-  #       run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
+      - name: Install Haxelibs
+        run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
 
-  #     - name: Build and Sign Android APK
-  #       env:
-  #         KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-  #         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-  #         KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-  #         KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-  #       run: bash .github/scripts/android-build.sh signed-apk
+      - name: Build and Sign Android APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: bash .github/scripts/android-build.sh signed-apk
 
-  #     - name: Upload Signed Android APK
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: android-signed-apk
-  #         path: export/gammaglyph-signed.apk
-  #         if-no-files-found: error
+      - name: Upload Signed Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-signed-apk
+          path: export/gammaglyph-signed.apk
+          if-no-files-found: error
 
-  # build-android-signed-aab:
-  #   name: Android (Signed AAB)
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
+  build-android-signed-aab:
+    name: Android (Signed AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  #     - name: Setup Java JDK
-  #       uses: actions/setup-java@v4
-  #       with:
-  #         distribution: temurin
-  #         java-version: 17
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-  #     - name: Setup Android SDK & NDK
-  #       uses: android-actions/setup-android@v3
-  #       with:
-  #         packages: 'platform-tools'
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
-  #     - name: Configure Android NDK & Lime
-  #       run: bash .github/scripts/android-setup.sh
+      - name: Configure Android NDK & Lime
+        run: bash .github/scripts/android-setup.sh
 
-  #     - name: Setup Haxe
-  #       uses: krdlab/setup-haxe@v1
-  #       with:
-  #         haxe-version: 4.3.7
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
 
-  #     - name: Install Haxelibs
-  #       run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
+      - name: Install Haxelibs
+        run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
 
-  #     - name: Build and Sign Android AAB
-  #       env:
-  #         KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-  #         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-  #         KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-  #         KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-  #       run: bash .github/scripts/android-build.sh signed-aab
+      - name: Build and Sign Android AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: bash .github/scripts/android-build.sh signed-aab
 
-  #     - name: Upload Signed Android AAB
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: android-signed-aab
-  #         path: export/gammaglyph-googleplay.aab
-  #         if-no-files-found: error
+      - name: Upload Signed Android AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-signed-aab
+          path: export/gammaglyph-googleplay.aab
+          if-no-files-found: error
 
   build-ios:
     name: iOS (No CodeSign)
