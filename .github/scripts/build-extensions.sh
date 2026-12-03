@@ -21,7 +21,12 @@ for ext in extensions/*/; do
   [ -f "${ext}project/Build.xml" ] || continue
 
   echo "Building extension: $ext for $TARGET"
-  haxelib run lime rebuild "$ext" "$TARGET"
+  if [ "$TARGET" = "mac" ]; then
+    haxelib run lime rebuild "$ext" mac
+    haxelib run lime rebuild "$ext" mac -arm64
+  else
+    haxelib run lime rebuild "$ext" "$TARGET"
+  fi
 
   if [ "$TARGET" = "windows" ]; then
     name="$(basename "$ext")"
