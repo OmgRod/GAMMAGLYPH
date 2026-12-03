@@ -99,7 +99,7 @@ class BattleState extends FlxState
 		bossConfig = controller.getConfig();
 
 		#if desktop
-		utils.DiscordRPC.setPresence({
+		DiscordRPC.setPresence({
 			details: "Fighting " + bossConfig.name,
 			state: "In Battle",
 			largeImageKey: "icon",

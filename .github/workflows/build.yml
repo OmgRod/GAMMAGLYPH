@@ -25,6 +25,10 @@ jobs:
         shell: bash
         run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
 
+      - name: Build Extensions
+        shell: bash
+        run: bash .github/scripts/build-extensions.sh windows
+
       - name: Compile Windows Build
         run: haxelib run lime build windows -final
 
@@ -50,6 +54,9 @@ jobs:
 
       - name: Install Haxelibs
         run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
+
+      - name: Build Extensions
+        run: bash .github/scripts/build-extensions.sh mac
 
       - name: Compile macOS Build
         run: bash .github/scripts/macos-build.sh
@@ -78,6 +85,9 @@ jobs:
 
       - name: Install Haxelibs
         run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
+
+      - name: Build Extensions
+        run: bash .github/scripts/build-extensions.sh linux
 
       - name: Compile Linux Build
         run: haxelib run lime build linux -final

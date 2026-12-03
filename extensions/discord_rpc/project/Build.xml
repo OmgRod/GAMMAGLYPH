@@ -1,0 +1,49 @@
+<xml>
+	
+	<include name="${HXCPP}/build-tool/BuildCommon.xml"/>
+	
+	<files id="common">
+		
+		<compilerflag value="-Iinclude"/>
+		<compilerflag value="-Idiscord_src"/>
+		
+		<file name="common/ExternalInterface.cpp"/>
+		<file name="discord_src/discord_rpc.cpp"/>
+		<file name="discord_src/rpc_connection.cpp"/>
+		<file name="discord_src/serialization.cpp"/>
+		
+		<file name="discord_src/connection_win.cpp" if="windows"/>
+		<file name="discord_src/discord_register_win.cpp" if="windows"/>
+		
+		<file name="discord_src/connection_unix.cpp" if="linux || macos"/>
+		<file name="discord_src/discord_register_linux.cpp" if="linux"/>
+		<file name="discord_src/discord_register_osx.m" if="macos"/>
+		
+	</files>
+	
+	<set name="SLIBEXT" value=".lib" if="windows"/>
+	<set name="SLIBEXT" value=".a" unless="windows"/>
+	<set name="SLIBEXT" value=".so" if="webos"/>
+	
+	<set name="DEBUGEXTRA" value="-debug" if="fulldebug" />
+	
+	<target id="NDLL" output="${LIBPREFIX}discord_rpc${DEBUGEXTRA}${LIBEXTRA}" tool="linker" toolid="${STD_MODULE_LINK}">
+		
+		<outdir name="../ndll/${BINDIR}"/>
+		<ext value=".ndll" if="windows || mac || linux"/>
+		<files id="common"/>
+		
+		<lib name="advapi32.lib" if="windows"/>
+		<lib name="user32.lib" if="windows"/>
+		<lib name="-lpthread" if="linux"/>
+		<vflag name="-framework" value="AppKit" if="macos"/>
+		
+	</target>
+	
+	<target id="default">
+		
+		<target id="NDLL"/>
+		
+	</target>
+	
+</xml>

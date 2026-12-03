@@ -7,7 +7,6 @@ import states.SplashState;
 import utils.Cursor;
 import utils.GameData;
 import utils.DebugSettings;
-import utils.DiscordRPC;
 import utils.MusicManager;
 #if NEWGROUNDS_ON
 import io.newgrounds.NG;

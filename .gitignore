@@ -4,5 +4,9 @@ dump/
 
 export/
 
+# Extension build artifacts
+extensions/*/project/obj/
+extensions/*/ndll/
+
 # per-platform stuff for vscode
 .vscode/build.hxml

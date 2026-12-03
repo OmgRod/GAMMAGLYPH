@@ -8,7 +8,6 @@ import ui.DialogueBox;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
-import utils.DiscordRPC;
 import utils.GameData;
 import utils.DebugSettings;
 
