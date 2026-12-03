@@ -7,6 +7,15 @@ if [ ! -d "extensions" ]; then
   exit 0
 fi
 
+if [ "$TARGET" = "mac" ]; then
+  HXCPP_PATH=$(haxelib path hxcpp | head -n 1 | tr -d '\r')
+  TOOLCHAIN_XML="$HXCPP_PATH/toolchain/mac-toolchain.xml"
+  if [ -f "$TOOLCHAIN_XML" ]; then
+    sed -i '' 's/\${MACOSX_VER}//g' "$TOOLCHAIN_XML"
+    echo "Patched $TOOLCHAIN_XML"
+  fi
+fi
+
 for ext in extensions/*/; do
   [ -d "$ext" ] || continue
   [ -f "${ext}project/Build.xml" ] || continue
