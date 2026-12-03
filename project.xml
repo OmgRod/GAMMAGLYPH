@@ -39,7 +39,9 @@
 	<haxelib name="flixel-ui" />
 	<haxelib name="newgrounds" if="NEWGROUNDS_ON" />
 	<include path="extensions/discord_rpc" if="desktop" />
-	<include path="extensions/google_play_games" if="android && GOOGLE_PLAY_GAMES" />
+	<section if="android">
+		<include path="extensions/google_play_games" if="GOOGLE_PLAY_GAMES" />
+	</section>
 	
 	<!-- ______________________________ Haxedefines _____________________________ -->
 	

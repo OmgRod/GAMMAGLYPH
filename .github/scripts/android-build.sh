@@ -48,7 +48,7 @@ else
   echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
 fi
 
-haxelib run lime build android -D ANDROID_SETUP -D GOOGLE_PLAY_GAMES -final
+haxelib run lime build android -DANDROID_SETUP -DGOOGLE_PLAY_GAMES -final
 cd export/android/bin
 chmod +x gradlew
 
