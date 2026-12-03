@@ -6,6 +6,7 @@ import openfl.display.Sprite;
 import states.SplashState;
 import utils.Cursor;
 import utils.GameData;
+import utils.DebugSettings;
 import utils.MusicManager;
 #if NEWGROUNDS_ON
 import io.newgrounds.NG;
@@ -31,6 +32,9 @@ class Main extends Sprite
 	private function initSaveData():Void
 	{
 		GameData.initSave();
+		#if debug
+		DebugSettings.loadFromSave();
+		#end
 	}
 
 	private function initNewgrounds():Void

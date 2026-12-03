@@ -100,6 +100,120 @@ class BattleBullet extends FlxSprite
 
 	private var localTimers:Array<FlxTimer> = [];
 
+	private var starPivotX:Float = 0;
+	private var starPivotY:Float = 0;
+	private var starDir:Float = -90;
+	private var starFrame:Float = 0;
+	private var starRadius:Float = 100;
+	private var starLastCostume:Int = 1;
+	private var starHasEnteredScreen:Bool = false;
+
+	private function initStar():Void
+	{
+		starPivotX = FlxG.width * 0.5;
+		starPivotY = 0;
+		starDir = 90;
+		starFrame = 0;
+		starRadius = FlxG.random.float(50, 450);
+		starLastCostume = 1;
+		starHasEnteredScreen = false;
+
+		var starScale:Float = FlxG.random.float(0.45, 1.0);
+		if (openfl.utils.Assets.exists("assets/costumes/attacks/star1.png"))
+		{
+			loadGraphic("assets/costumes/attacks/star1.png");
+		}
+		else
+		{
+			makeGraphic(16, 16, flixel.util.FlxColor.YELLOW);
+		}
+		scale.set(starScale, starScale);
+		updateHitbox();
+
+		var rad:Float = starDir * Math.PI / 180;
+		x = starPivotX + starRadius * Math.sin(rad) - width * 0.5;
+		y = starPivotY + starRadius * Math.cos(rad) - height * 0.5;
+	}
+
+	private function updateStar(elapsed:Float):Void
+	{
+		starDir -= 90 * elapsed;
+		starFrame += 30 * elapsed;
+
+		var costumeIdx:Int = 1 + (Std.int(starFrame / 5) % 2);
+		if (costumeIdx != starLastCostume)
+		{
+			starLastCostume = costumeIdx;
+			var path:String = 'assets/costumes/attacks/star${costumeIdx}.png';
+			if (openfl.utils.Assets.exists(path))
+			{
+				loadGraphic(path);
+				updateHitbox();
+			}
+		}
+
+		var rad:Float = starDir * Math.PI / 180;
+		x = starPivotX + starRadius * Math.sin(rad) - width * 0.5;
+		y = starPivotY + starRadius * Math.cos(rad) - height * 0.5;
+
+		var onScreen:Bool = (x + width > 0 && x < FlxG.width && y + height > 0 && y < FlxG.height);
+		if (onScreen)
+		{
+			starHasEnteredScreen = true;
+		}
+		else if (starHasEnteredScreen)
+		{
+			kill();
+			return;
+		}
+
+		checkSoulDamage();
+	}
+
+	private var lightningSpeed:Float = 0;
+
+	private function initLightning(scratchX:Float):Void
+	{
+		lightningSpeed = 0;
+		if (openfl.utils.Assets.exists("assets/costumes/attacks/lightning.png"))
+		{
+			loadGraphic("assets/costumes/attacks/lightning.png");
+		}
+		else
+		{
+			makeGraphic(12, 32, flixel.util.FlxColor.CYAN);
+		}
+		scale.set(2.0, 2.0);
+		updateHitbox();
+		alpha = 0.0;
+
+		x = (FlxG.width * 0.5) + scratchX - (width * 0.5);
+		y = 20;
+	}
+
+	private function updateLightning(elapsed:Float):Void
+	{
+		if (alpha < 1.0)
+		{
+			alpha = Math.min(1.0, alpha + 1.5 * elapsed);
+		}
+
+		if (lightningSpeed < 7.5)
+		{
+			lightningSpeed = Math.min(7.5, lightningSpeed + 6.0 * elapsed);
+		}
+
+		y += lightningSpeed * 30.0 * elapsed;
+
+		if (y > FlxG.height)
+		{
+			kill();
+			return;
+		}
+
+		checkSoulDamage();
+	}
+
 	public function new(state:BattleState, attackType:String, ?angleParam:Float = 0, ?manager:AttackManager = null)
 	{
 		super();
@@ -111,6 +225,12 @@ class BattleBullet extends FlxSprite
 		{
 			case "diamond-vertical":
 				initDiamondVertical();
+
+			case "star":
+				initStar();
+
+			case "lightning":
+				initLightning(angleParam);
 
 			case "spades-horizontal//right1":
 				initSpadeHorizontal(-340, 30, 340, false);
@@ -295,6 +415,12 @@ class BattleBullet extends FlxSprite
 		{
 			case "diamond-vertical":
 				updateDiamondVertical(elapsed);
+
+			case "star":
+				updateStar(elapsed);
+
+			case "lightning":
+				updateLightning(elapsed);
 
 			case "spades-horizontal//right1", "spades-horizontal//right2",
 			     "spades-horizontal//left1",  "spades-horizontal//left2":
@@ -1352,7 +1478,30 @@ class BattleBullet extends FlxSprite
 		if (state.soul == null || !state.soul.visible || state.soul.isInvulnerable)
 			return;
 
-		if (overlaps(state.soul) && FlxG.pixelPerfectOverlap(this, state.soul))
+		var hit:Bool = false;
+		if (state.smashCutShiftPx != 0)
+		{
+			var origX:Float = state.soul.x;
+			if (state.soul.y < state.smashCutSplitY)
+			{
+				state.soul.x = origX + state.smashCutShiftPx;
+				if (overlaps(state.soul) && FlxG.pixelPerfectOverlap(this, state.soul))
+					hit = true;
+			}
+			if (!hit && state.soul.y + state.soul.height > state.smashCutSplitY)
+			{
+				state.soul.x = origX - state.smashCutShiftPx;
+				if (overlaps(state.soul) && FlxG.pixelPerfectOverlap(this, state.soul))
+					hit = true;
+			}
+			state.soul.x = origX;
+		}
+		else
+		{
+			hit = overlaps(state.soul) && FlxG.pixelPerfectOverlap(this, state.soul);
+		}
+
+		if (hit)
 		{
 			state.damagePlayer(damageAmount);
 			if (Assets.exists("assets/sounds/hurt.ogg"))

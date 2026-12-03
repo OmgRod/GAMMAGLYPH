@@ -65,6 +65,12 @@ class SpeechBubble extends FlxSpriteGroup
 		add(label);
 
 		var usableHeight:Float = bg.height - (padTop * 2);
+		while (label.height > usableHeight && fontSize > 6)
+		{
+			fontSize--;
+			label.size = fontSize;
+		}
+
 		if (label.height < usableHeight)
 		{
 			label.y = padTop + (usableHeight - label.height) * 0.5;

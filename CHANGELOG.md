@@ -8,6 +8,7 @@
 - Added a progression system - to unlock a boss, you need to beat the previous one first
 - Added in-game achievements
 - [NEWGROUNDS] Added cloud saving support
+- [DEVELOPERS] Added a debug menu to test out new features more easily
 
 ### BUGFIXES
 
@@ -15,6 +16,7 @@
 - Fixed a bug where closing a textbox also triggers the menu navigation system to press the currently selected button (causing the textbox to appear again)
 - Added back the dark fountain background in King's fight
 - Fixed the pause button on mobile
+- Fixed some speech bubble "quotes" not fitting the speech bubbles they were assigned (by scaling down the text)
 
 ## v2.0
 

@@ -87,6 +87,16 @@ class PauseSubState extends FlxSubState
 		add(quitBtn);
 		_nav.addButton(quitBtn);
 
+		#if debug
+		var debugBtn = new TextButton(0, quitY + 55, "Debug Menu", 20, UIHelper.FONT, () -> {
+			UIHelper.playSelect();
+			openSubState(new DebugMenuSubState());
+		});
+		debugBtn.screenCenter(FlxAxes.X);
+		add(debugBtn);
+		_nav.addButton(debugBtn);
+		#end
+
 		_nav.setFocus(0);
 	}
 

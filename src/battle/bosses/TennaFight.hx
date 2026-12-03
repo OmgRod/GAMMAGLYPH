@@ -22,13 +22,13 @@ class TennaFight extends BaseFight
 			defaultPlayerHealth: 160,
 			musicPath: "assets/sounds/battle/tenna.ogg",
 			spriteScale: 1.2,
-			initialAttack: "diamond-vertical",
+			initialAttack: "stars",
 			extremeAttack: "impossible",
 			soulMode: "red",
 			attacks: [
-				{ id: "diamond-vertical",  weight: 60 },
-				{ id: "spades-horizontal", weight: 50 },
-				{ id: "spades-wavy",       weight: 70 }
+				{ id: "stars",             weight: 80 },
+				{ id: "smash-cut",         weight: 60 },
+				{ id: "lanino-elnina",     weight: 70 }
 			]
 		};
 	}

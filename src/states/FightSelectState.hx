@@ -9,6 +9,7 @@ import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 import utils.GameData;
+import utils.DebugSettings;
 
 typedef BossEntry = {
 	var id:String;
@@ -71,7 +72,7 @@ class FightSelectState extends FlxState
 				id: "tenna",
 				label: "Tenna",
 				spoiler: false,
-				onSelect: () -> playFail()
+				onSelect: () -> setupFight("tenna", 160)
 			},
 			{
 				id: "jackenstein",
@@ -84,22 +85,24 @@ class FightSelectState extends FlxState
 				label: "Flowery",
 				spoiler: true,
 				onSelect: () -> playFail()
-			},
-			#if PREVIEW_BOSSES
-			{
+			}
+		];
+
+		if (DebugSettings.previewBosses)
+		{
+			row1.push({
 				id: "ch6-boss",
 				label: "CH6 Boss",
 				spoiler: true,
 				onSelect: () -> playFail()
-			},
-			{
+			});
+			row1.push({
 				id: "ch7-boss",
 				label: "CH7 Boss",
 				spoiler: true,
 				onSelect: () -> playFail()
-			}
-			#end
-		];
+			});
+		}
 
 		var row2:Array<BossEntry> = [
 			{
@@ -117,8 +120,8 @@ class FightSelectState extends FlxState
 			{
 				id: "knight",
 				label: "The Roaring\nKnight",
-				spoiler: true,
-				onSelect: () -> playFail()
+				spoiler: false,
+				onSelect: () -> setupFight("knight", 160)
 			},
 			{
 				id: "gerson",
@@ -131,22 +134,24 @@ class FightSelectState extends FlxState
 				label: "Pink",
 				spoiler: true,
 				onSelect: () -> playFail()
-			},
-			#if PREVIEW_BOSSES
-			{
+			}
+		];
+
+		if (DebugSettings.previewBosses)
+		{
+			row2.push({
 				id: "ch6-secret",
 				label: "CH6 Secret Boss",
 				spoiler: true,
 				onSelect: () -> playFail()
-			},
-			{
+			});
+			row2.push({
 				id: "ch7-secret",
 				label: "CH7 Secret Boss",
 				spoiler: true,
 				onSelect: () -> playFail()
-			}
-			#end
-		];
+			});
+		}
 
 		var visiblePerRow:Int = 0;
 		for (e in row1) if (!e.spoiler || spoilersAllowed) visiblePerRow++;
@@ -162,9 +167,8 @@ class FightSelectState extends FlxState
 
 	private function isBossUnlocked(index:Int, row1:Array<BossEntry>, isSecretRow:Bool):{ unlocked:Bool, reason:String }
 	{
-		#if DISABLE_PROGRESSION
-		return { unlocked: true, reason: "" };
-		#else
+		if (DebugSettings.disableProgression)
+			return { unlocked: true, reason: "" };
 		if (!isSecretRow)
 		{
 			if (index == 0)
@@ -196,7 +200,6 @@ class FightSelectState extends FlxState
 			}
 			return { unlocked: true, reason: "" };
 		}
-		#end
 	}
 
 	private function spawnRow(entries:Array<BossEntry>, labelY:Float, spoilersAllowed:Bool, row1:Array<BossEntry>, isSecretRow:Bool):Void

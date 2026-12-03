@@ -12,15 +12,16 @@ import rooms.PreKingRoom;
 import rooms.JevilRoom;
 import rooms.QueenRoom;
 import rooms.SpamtonRoom;
+import rooms.TennaRoom;
+import rooms.KnightRoom;
 import rooms.RoomController;
 import ui.DialogueBox;
-#if DEBUG_MAP
 import flixel.group.FlxGroup;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import openfl.system.System;
-#end
 import utils.AchievementHelper;
+import utils.DebugSettings;
 import utils.Cursor;
 
 typedef SpecialHitboxConfig =
@@ -78,12 +79,10 @@ class WalkingState extends FlxState
 	private var specialHitboxInstances:Array<SpecialHitboxInstance> = [];
 	private var pauseBtn:FlxSprite;
 
-	#if DEBUG_MAP
 	private var debugVisible:Bool = true;
 	private var debugGroup:FlxGroup;
 	private var debugText:FlxText;
 	private var copyFeedbackTimer:Float = 0;
-	#end
 
 	public function new(?initialRoom:String = "pre-king")
 	{
@@ -99,6 +98,8 @@ class WalkingState extends FlxState
 		var jevilController = new JevilRoom();
 		var queenController = new QueenRoom();
 		var spamtonController = new SpamtonRoom();
+		var tennaController = new TennaRoom();
+		var knightController = new KnightRoom();
 
 		rooms = [
 			{
@@ -184,6 +185,42 @@ class WalkingState extends FlxState
 						onTrigger: () -> spamtonController.triggerCutscene(this)
 					}
 				]
+			},
+			{
+				id: "tenna",
+				worldType: "dark",
+				bgPath: "assets/costumes/map/tenna.png",
+				hitboxPath: "assets/costumes/map/tennaHitboxes.png",
+				musicPath: "assets/sounds/map/roots.ogg",
+				spawnX: 100,
+				spawnY: 190,
+				roomScale: 0.75,
+				controller: tennaController,
+				specialHitboxes: [
+					{
+						id: "dialog",
+						imagePath: "assets/costumes/map/tennaTrigger.png",
+						onTrigger: () -> tennaController.triggerCutscene(this)
+					}
+				]
+			},
+			{
+				id: "knight",
+				worldType: "dark",
+				bgPath: "assets/costumes/map/knight.png",
+				hitboxPath: "assets/costumes/map/knightHitboxes.png",
+				musicPath: "", // NO MUSIC!!!
+				spawnX: 100,
+				spawnY: 190,
+				roomScale: 0.75,
+				controller: knightController,
+				specialHitboxes: [
+					{
+						id: "dialog",
+						imagePath: "assets/costumes/map/knightTrigger.png",
+						onTrigger: () -> knightController.triggerCutscene(this)
+					}
+				]
 			}
 		];
 	}
@@ -221,7 +258,6 @@ class WalkingState extends FlxState
 		pauseBtn.scrollFactor.set(0, 0);
 		add(pauseBtn);
 
-		#if DEBUG_MAP
 		debugGroup = new FlxGroup();
 		debugText = new FlxText(8, 8, FlxG.width - 16, "", 16);
 		debugText.font = FONT_MAIN;
@@ -229,29 +265,28 @@ class WalkingState extends FlxState
 		debugText.setBorderStyle(SHADOW, FlxColor.BLACK, 2);
 		debugGroup.add(debugText);
 		add(debugGroup);
-		#end
 
 		loadRoom(currentRoomId);
 
-		#if DEBUG_MAP
 		applyDebugVisibility();
-		#end
+		subStateClosed.add(function(_) applyDebugVisibility());
 	}
 
 	override public function update(elapsed:Float):Void
 	{
-		#if DEBUG_MAP
-		if (FlxG.keys.justPressed.F1)
+		if (DebugSettings.debugMap)
 		{
-			debugVisible = !debugVisible;
-			applyDebugVisibility();
-		}
+			if (FlxG.keys.justPressed.F1)
+			{
+				debugVisible = !debugVisible;
+				applyDebugVisibility();
+			}
 
-		if (debugVisible)
-		{
-			handleDebugControls();
+			if (debugVisible)
+			{
+				handleDebugControls();
+			}
 		}
-		#end
 
 		if (canWalk && !dialogueBox.isActive)
 		{
@@ -272,12 +307,10 @@ class WalkingState extends FlxState
 		syncRoomPositions();
 		checkSpecialHitboxes();
 
-		#if DEBUG_MAP
-		if (debugVisible)
+		if (DebugSettings.debugMap && debugVisible)
 		{
 			updateDebugHud(elapsed);
 		}
-		#end
 
 		var pauseTriggered:Bool = FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.P;
 		if (FlxG.gamepads.lastActive != null && FlxG.gamepads.lastActive.justPressed.START)
@@ -360,9 +393,7 @@ class WalkingState extends FlxState
 		respawnPlayer();
 		applyRoomScale();
 
-		#if DEBUG_MAP
 		applyDebugVisibility();
-		#end
 
 		syncRoomPositions();
 		playRoomMusic(activeRoom.musicPath);
@@ -554,10 +585,7 @@ class WalkingState extends FlxState
 				kris.lastDir = (moveY < 0) ? "up" : "down";
 			}
 
-			var noclip:Bool = false;
-			#if DEBUG_MAP
-			noclip = debugVisible && FlxG.keys.pressed.SHIFT;
-			#end
+			var noclip:Bool = DebugSettings.noclip || (DebugSettings.debugMap && debugVisible && FlxG.keys.pressed.SHIFT);
 
 			var speed:Float = noclip ? WALK_SPEED * 2.5 : WALK_SPEED;
 
@@ -610,16 +638,17 @@ class WalkingState extends FlxState
 		}
 	}
 
-	#if DEBUG_MAP
 	private function applyDebugVisibility():Void
 	{
-		debugGroup.visible = debugVisible;
-		roomHitboxes.alpha = debugVisible ? HITBOX_ALPHA : 0.0;
-		kris.setDebugHitboxVisible(debugVisible);
+		var showHud:Bool = DebugSettings.debugMap && debugVisible;
+		var showBoxes:Bool = showHud || DebugSettings.showHitboxes;
+		debugGroup.visible = showHud;
+		roomHitboxes.alpha = showBoxes ? HITBOX_ALPHA : 0.0;
+		kris.setDebugHitboxVisible(showBoxes);
 
 		for (inst in specialHitboxInstances)
 		{
-			inst.sprite.alpha = debugVisible ? HITBOX_ALPHA : 0.0;
+			inst.sprite.alpha = showBoxes ? HITBOX_ALPHA : 0.0;
 		}
 	}
 
@@ -680,5 +709,4 @@ class WalkingState extends FlxState
 			'Spawn -> X: ${Math.round(playerX)}, Y: ${Math.round(playerY)} | Room Scale (-/+): ${roomScale} | Specials: ${specialHitboxInstances.length}\n' +
 			'Press [C] to copy spawnX / spawnY / roomScale';
 	}
-	#end
 }

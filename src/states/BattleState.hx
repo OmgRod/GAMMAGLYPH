@@ -12,16 +12,17 @@ import flixel.FlxState;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.math.FlxRect;
 import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import objects.BossSprite;
 import objects.Soul;
-#if MOBILE_HUD
 import ui.MobileBattleHUD;
-#end
 import ui.SpeechBubble;
 import ui.SpinWheel;
 import utils.Cursor;
+import utils.DebugSettings;
 import utils.GameData;
 
 class BattleState extends FlxState
@@ -61,7 +62,9 @@ class BattleState extends FlxState
 	private var battleBg:FlxSprite;
 	private var bgFrame:Int = 1;
 
-	private var battleBox:FlxSprite;
+	public var battleBox:FlxSprite;
+	public var smashCutShiftPx:Float = 0;
+	public var smashCutSplitY:Float = 0;
 	private var boxFrame:Int = 1;
 	private var boxAnimTimer:FlxTimer;
 
@@ -78,9 +81,7 @@ class BattleState extends FlxState
 	private var attacksRemainingInCycle:Int = 0;
 	private var flowTimer:FlxTimer;
 	private var pauseBtn:FlxSprite;
-	#if MOBILE_HUD
 	private var mobileHUD:MobileBattleHUD;
-	#end
 
 	public function new(?bossId:String = "king")
 	{
@@ -203,15 +204,29 @@ class BattleState extends FlxState
 		pauseBtn.scrollFactor.set(0, 0);
 		add(pauseBtn);
 
-		#if MOBILE_HUD
-		mobileHUD = new MobileBattleHUD();
-		mobileHUD.showShootButton = (GameData.soulMode == "yellow");
-		add(mobileHUD);
+		if (DebugSettings.mobileHud)
+		{
+			mobileHUD = new MobileBattleHUD();
+			mobileHUD.showShootButton = (GameData.soulMode == "yellow");
+			add(mobileHUD);
+		}
 
 		subStateClosed.add(function(_) {
-			if (mobileHUD != null) mobileHUD.setVisible(true);
+			if (DebugSettings.mobileHud)
+			{
+				if (mobileHUD == null)
+				{
+					mobileHUD = new MobileBattleHUD();
+					mobileHUD.showShootButton = (GameData.soulMode == "yellow");
+					add(mobileHUD);
+				}
+				mobileHUD.setVisible(true);
+			}
+			else if (mobileHUD != null)
+			{
+				mobileHUD.setVisible(false);
+			}
 		});
-		#end
 
 		startInitialAttack();
 	}
@@ -231,8 +246,7 @@ class BattleState extends FlxState
 
 		super.update(elapsed);
 
-		#if MOBILE_HUD
-		if (mobileHUD != null && soul != null)
+		if (DebugSettings.mobileHud && mobileHUD != null && soul != null)
 		{
 			soul.hudMoveX             = mobileHUD.moveX;
 			soul.hudMoveY             = mobileHUD.moveY;
@@ -240,7 +254,6 @@ class BattleState extends FlxState
 			soul.hudShootPressed      = mobileHUD.shootPressed;
 			soul.hudShootJustReleased = mobileHUD.shootJustReleased;
 		}
-		#end
 		var pauseTriggered:Bool = FlxG.keys.justPressed.ESCAPE || FlxG.keys.justPressed.P;
 		if (FlxG.gamepads.lastActive != null && FlxG.gamepads.lastActive.justPressed.START)
 		{
@@ -253,9 +266,7 @@ class BattleState extends FlxState
 
 		if (pauseTriggered && GameData.battlePhase != VICTORY && GameData.battlePhase != GAME_OVER)
 		{
-			#if MOBILE_HUD
 			if (mobileHUD != null) mobileHUD.setVisible(false);
-			#end
 			openSubState(new PauseSubState(true, bossId));
 		}
 
@@ -321,6 +332,81 @@ class BattleState extends FlxState
 		battleBox.updateHitbox();
 		battleBox.x = BOX_SCREEN_X - BOX_SRC_X;
 		battleBox.y = BOX_SCREEN_Y - BOX_SRC_Y;
+	}
+
+	private var boxScaleTween:FlxTween = null;
+	private var currentBoxScaleX:Float = 1.0;
+	private var currentBoxScaleY:Float = 1.0;
+
+	public function setBoxScale(scaleX:Float, scaleY:Float):Void
+	{
+		currentBoxScaleX = scaleX;
+		currentBoxScaleY = scaleY;
+
+		var centerX:Float = BOX_SCREEN_X + (BOX_SIZE * 0.5);
+		var centerY:Float = BOX_SCREEN_Y + (BOX_SIZE * 0.5);
+
+		if (battleBox != null)
+		{
+			battleBox.origin.set(BOX_SRC_X + (BOX_SIZE * 0.5), BOX_SRC_Y + (BOX_SIZE * 0.5));
+			battleBox.scale.set(scaleX, scaleY);
+			battleBox.x = BOX_SCREEN_X - BOX_SRC_X;
+			battleBox.y = BOX_SCREEN_Y - BOX_SRC_Y;
+		}
+
+		if (boxBounds != null)
+		{
+			var innerW:Float = (BOX_SIZE - (BOX_BORDER * 2)) * scaleX;
+			var innerH:Float = (BOX_SIZE - (BOX_BORDER * 2)) * scaleY;
+			boxBounds.set(
+				centerX - (innerW * 0.5),
+				centerY - (innerH * 0.5),
+				innerW,
+				innerH
+			);
+		}
+
+		if (soul != null && boxBounds != null)
+		{
+			if (soul.x < boxBounds.left)
+				soul.x = boxBounds.left;
+			else if (soul.x + soul.width > boxBounds.right)
+				soul.x = boxBounds.right - soul.width;
+
+			if (soul.y < boxBounds.top)
+				soul.y = boxBounds.top;
+			else if (soul.y + soul.height > boxBounds.bottom)
+				soul.y = boxBounds.bottom - soul.height;
+		}
+	}
+
+	public function tweenBoxScale(targetScaleX:Float, targetScaleY:Float, duration:Float = 0.25, ?onComplete:Void->Void):Void
+	{
+		if (boxScaleTween != null)
+		{
+			boxScaleTween.cancel();
+			boxScaleTween = null;
+		}
+
+		var startX:Float = currentBoxScaleX;
+		var startY:Float = currentBoxScaleY;
+
+		boxScaleTween = FlxTween.num(0.0, 1.0, duration, {
+			ease: FlxEase.quadOut,
+			onComplete: function(_)
+			{
+				boxScaleTween = null;
+				setBoxScale(targetScaleX, targetScaleY);
+				if (onComplete != null)
+					onComplete();
+			}
+		}, function(t:Float)
+		{
+			setBoxScale(
+				startX + (targetScaleX - startX) * t,
+				startY + (targetScaleY - startY) * t
+			);
+		});
 	}
 
 	private function loadKrisFrame(frame:Int):Void
@@ -491,6 +577,8 @@ class BattleState extends FlxState
 		if (soul != null && soul.isInvulnerable)
 			return;
 
+		if (DebugSettings.godMode)
+			return;
 		GameData.playerHealth -= amount;
 
 		if (soul != null)

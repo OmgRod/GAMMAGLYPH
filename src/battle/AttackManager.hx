@@ -4,7 +4,9 @@ import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxTimer;
+import openfl.filters.ShaderFilter;
 import openfl.utils.Assets;
+import shaders.SmashCutShader;
 import states.BattleState;
 import utils.GameData;
 
@@ -82,6 +84,18 @@ class AttackManager extends FlxBasic
 		{
 			case "diamond-vertical":
 				runDiamondVertical(10.0, true);
+
+			case "stars":
+				maxDrainWait = 1.5;
+				runStars(10.0);
+
+			case "smash-cut":
+				maxDrainWait = 1.5;
+				runSmashCut(10.0);
+
+			case "lanino-elnina":
+				maxDrainWait = 0.5;
+				runLaninoElnina(10.0);
 
 			case "impossible":
 				runDiamondVertical(15.0, false);
@@ -188,6 +202,312 @@ class AttackManager extends FlxBasic
 		}
 
 		scheduleNext();
+	}
+
+	private function runStars(duration:Float):Void
+	{
+		var elapsedAttack:Float = 0.0;
+
+		function spawnBurst(remaining:Int):Void
+		{
+			if (!isAttackRunning)
+				return;
+
+			if (elapsedAttack >= duration)
+			{
+				spawningFinished = true;
+				return;
+			}
+
+			if (remaining > 0)
+			{
+				spawnBullet("star");
+				elapsedAttack += 0.2;
+				timer(0.2, function(_) { spawnBurst(remaining - 1); });
+			}
+			else
+			{
+				elapsedAttack += 0.2;
+				timer(0.2, function(_) { spawnBurst(3); });
+			}
+		}
+
+		spawnBurst(3);
+	}
+
+	private var smashCutShader:SmashCutShader;
+	private var smashCutFilter:ShaderFilter;
+
+	private function clearSmashCutShader():Void
+	{
+		if (smashCutFilter != null && FlxG.camera != null && FlxG.camera.filters != null)
+		{
+			FlxG.camera.filters.remove(smashCutFilter);
+		}
+		if (state != null)
+		{
+			state.smashCutShiftPx = 0;
+		}
+		smashCutFilter = null;
+		smashCutShader = null;
+	}
+
+	private function runSmashCut(duration:Float):Void
+	{
+		clearSmashCutShader();
+
+		smashCutShader = new SmashCutShader();
+		smashCutFilter = new ShaderFilter(smashCutShader);
+
+		if (FlxG.camera.filters == null)
+			FlxG.camera.filters = [];
+		FlxG.camera.filters.push(smashCutFilter);
+
+		var box = state.boxBounds;
+		var marginX:Float = 32.0;
+		var minX:Float = Math.max(0.0, (box.x - marginX) / FlxG.width);
+		var maxX:Float = Math.min(1.0, (box.x + box.width + marginX) / FlxG.width);
+		var minY:Float = Math.max(0.0, (box.y - 8.0) / FlxG.height);
+		var maxY:Float = Math.min(1.0, (box.y + box.height + 8.0) / FlxG.height);
+		var splitY:Float = (box.y + box.height * 0.5) / FlxG.height;
+
+		smashCutShader.uBoxMin.value = [minX, minY];
+		smashCutShader.uBoxMax.value = [maxX, maxY];
+		smashCutShader.uSplitY.value = [splitY];
+		state.smashCutSplitY = box.y + box.height * 0.5;
+
+		var elapsedAttack:Float = 0.0;
+		var step:Float = 1.0 / 60.0;
+		var maxShiftPx:Float = 20.0;
+		var lightningDone:Bool = false;
+
+		function runLightningCycle(cyclesLeft:Int):Void
+		{
+			if (!isAttackRunning)
+				return;
+
+			if (cyclesLeft <= 0)
+			{
+				lightningDone = true;
+				return;
+			}
+
+			var sweepLeft:Float->Void = null;
+
+			function sweepRight(lx:Float):Void
+			{
+				if (!isAttackRunning)
+					return;
+				if (lx > 50)
+				{
+					timer(0.45, function(_) { sweepLeft(132); });
+					return;
+				}
+				spawnBullet("lightning", lx);
+				timer(0.08, function(_) { sweepRight(lx + 24); });
+			}
+
+			sweepLeft = function(lx:Float):Void
+			{
+				if (!isAttackRunning)
+					return;
+				if (lx < -50)
+				{
+					timer(0.6, function(_) { runLightningCycle(cyclesLeft - 1); });
+					return;
+				}
+				spawnBullet("lightning", lx);
+				timer(0.08, function(_) { sweepLeft(lx - 24); });
+			}
+
+			sweepRight(-132);
+		}
+
+		runLightningCycle(3);
+
+		function tick():Void
+		{
+			if (!isAttackRunning || smashCutShader == null)
+			{
+				clearSmashCutShader();
+				return;
+			}
+
+			elapsedAttack += step;
+			if (lightningDone)
+			{
+				clearSmashCutShader();
+				spawningFinished = true;
+				return;
+			}
+
+			var shiftPx:Float = Math.sin(elapsedAttack * 2.5) * maxShiftPx;
+			state.smashCutShiftPx = shiftPx;
+			smashCutShader.uShift.value = [shiftPx / FlxG.width];
+			timer(step, function(_) { tick(); });
+		}
+
+		tick();
+	}
+
+	private var umbrellaSprite:flixel.FlxSprite;
+	private var laninoBalls:Array<{sprite:flixel.FlxSprite, vx:Float, vy:Float, prefix:String, animTimer:Float, frame:Int}> = [];
+
+	private function clearLaninoElnina():Void
+	{
+		if (umbrellaSprite != null)
+		{
+			state.remove(umbrellaSprite, true);
+			umbrellaSprite.destroy();
+			umbrellaSprite = null;
+		}
+		for (b in laninoBalls)
+		{
+			if (b.sprite != null)
+			{
+				state.remove(b.sprite, true);
+				b.sprite.destroy();
+			}
+		}
+		laninoBalls = [];
+		if (state != null)
+		{
+			state.tweenBoxScale(1.0, 1.0, 0.25);
+		}
+	}
+
+	private function runLaninoElnina(duration:Float):Void
+	{
+		clearLaninoElnina();
+		state.tweenBoxScale(0.55, 0.75, 0.25);
+
+		umbrellaSprite = new flixel.FlxSprite();
+		if (Assets.exists("assets/costumes/attacks/umbrella.png"))
+		{
+			umbrellaSprite.loadGraphic("assets/costumes/attacks/umbrella.png");
+		}
+		else
+		{
+			umbrellaSprite.makeGraphic(40, 14, flixel.util.FlxColor.WHITE);
+		}
+		state.add(umbrellaSprite);
+
+		var box = state.boxBounds;
+		var prefixes = ["elnina", "lanino"];
+		for (i in 0...2)
+		{
+			var p = prefixes[i];
+			var s = new flixel.FlxSprite();
+			var firstPath = 'assets/costumes/attacks/${p}1.png';
+			if (Assets.exists(firstPath))
+			{
+				s.loadGraphic(firstPath);
+			}
+			else
+			{
+				s.makeGraphic(20, 20, i == 0 ? flixel.util.FlxColor.ORANGE : flixel.util.FlxColor.CYAN);
+			}
+			s.x = box.x + box.width * (i == 0 ? 0.4 : 0.6) - s.width * 0.5;
+			s.y = box.y + 16;
+			state.add(s);
+
+			laninoBalls.push({
+				sprite: s,
+				vx: (i == 0 ? 45.0 : -45.0),
+				vy: 0.0,
+				prefix: p,
+				animTimer: 0.0,
+				frame: 1
+			});
+		}
+
+		var elapsedAttack:Float = 0.0;
+		var step:Float = 1.0 / 60.0;
+		var gravity:Float = 360.0;
+		var bounceVy:Float = 285.0;
+
+		function tick():Void
+		{
+			if (!isAttackRunning || umbrellaSprite == null)
+			{
+				clearLaninoElnina();
+				return;
+			}
+
+			elapsedAttack += step;
+			if (elapsedAttack >= duration)
+			{
+				clearLaninoElnina();
+				spawningFinished = true;
+				return;
+			}
+
+			if (state.soul != null)
+			{
+				umbrellaSprite.x = state.soul.x + (state.soul.width * 0.5) - (umbrellaSprite.width * 0.5);
+				umbrellaSprite.y = state.soul.y - (umbrellaSprite.height * 0.65);
+			}
+
+			for (b in laninoBalls)
+			{
+				b.animTimer += step;
+				if (b.animTimer >= 0.08)
+				{
+					b.animTimer -= 0.08;
+					b.frame = (b.frame % 8) + 1;
+					var path = 'assets/costumes/attacks/${b.prefix}${b.frame}.png';
+					if (Assets.exists(path))
+					{
+						b.sprite.loadGraphic(path);
+					}
+				}
+
+				b.vy += gravity * step;
+				b.sprite.x += b.vx * step;
+				b.sprite.y += b.vy * step;
+
+				if (b.sprite.x <= box.x)
+				{
+					b.sprite.x = box.x;
+					b.vx = Math.abs(b.vx);
+				}
+				else if (b.sprite.x + b.sprite.width >= box.x + box.width)
+				{
+					b.sprite.x = box.x + box.width - b.sprite.width;
+					b.vx = -Math.abs(b.vx);
+				}
+
+				if (b.sprite.y <= box.y)
+				{
+					b.sprite.y = box.y;
+					b.vy = Math.abs(b.vy);
+				}
+
+				if (b.vy > 0 && b.sprite.overlaps(umbrellaSprite))
+				{
+					b.sprite.y = umbrellaSprite.y - b.sprite.height;
+					b.vy = -bounceVy;
+					var hitOffset:Float = ((b.sprite.x + b.sprite.width * 0.5) - (umbrellaSprite.x + umbrellaSprite.width * 0.5)) / (umbrellaSprite.width * 0.5);
+					b.vx = hitOffset * 95.0;
+					if (Math.abs(b.vx) < 20.0)
+						b.vx = (hitOffset >= 0 ? 20.0 : -20.0);
+				}
+
+				if (b.sprite.y + b.sprite.height >= box.y + box.height)
+				{
+					state.damagePlayer(50);
+					if (Assets.exists("assets/sounds/hurt.ogg"))
+						FlxG.sound.play("assets/sounds/hurt.ogg");
+					clearLaninoElnina();
+					spawningFinished = true;
+					return;
+				}
+			}
+
+			timer(step, function(_) { tick(); });
+		}
+
+		tick();
 	}
 
 	private function runFourLaneSpades(prefix:String):Void

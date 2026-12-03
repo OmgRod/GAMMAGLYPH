@@ -110,6 +110,15 @@ class TitleState extends FlxState
 				}
 			},
 			#end
+			#if debug
+			{
+				label: "Debug Menu",
+				callback: () -> {
+					UIHelper.playSelect();
+					openSubState(new DebugMenuSubState());
+				}
+			},
+			#end
 			{
 				label: secretUnlocked ? "test_room_donotclick" : "???",
 				callback: () -> {
