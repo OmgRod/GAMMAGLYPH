@@ -10,7 +10,7 @@
 - [NEWGROUNDS] Added cloud saving support
 - [DEVELOPERS] Added a debug menu to test out new features more easily
 - [DESKTOP] Added full Discord RPC support
-- [ANDROID] Added Google Play Games integration
+- [ANDROID] Added Google Play Games integration (for whenever the Google Play version releases)
 
 ### BUGFIXES
 
