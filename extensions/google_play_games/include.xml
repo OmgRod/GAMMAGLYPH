@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
+	<source path="." if="android && GOOGLE_PLAY_GAMES" />
 	<dependency name="google_play_games" path="dependencies/android" if="android && GOOGLE_PLAY_GAMES" />
 	<android extension="org.haxe.extension.Google_play_games" if="android && GOOGLE_PLAY_GAMES" />
 </project>
