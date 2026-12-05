@@ -51,7 +51,7 @@ class TitleState extends FlxState
 		foreground.y = 36;
 		add(foreground);
 
-		var disclaimer = new flixel.text.FlxText(104, 384, FlxG.width - 110,
+		var disclaimer = new flixel.text.FlxText(16, 384, FlxG.width - 32,
 			"GAMMAGLYPH is a game by OmgRod and is not affiliated with, endorsed by, or associated with\n"
 			+ "DELTARUNE by Toby Fox.\n\n"
 			+ "Also watch out for spoilers!",
@@ -210,6 +210,12 @@ class TitleState extends FlxState
 		var versionString:String = "v" + (appVersion != null ? appVersion : "Unknown Version");
 		#if NEWGROUNDS_ON
 		versionString += "\n(Newgrounds Edition)";
+		#elseif (html5 && WEB_HOSTED)
+		#if NIGHTLY
+		versionString += "\n(Nightly Edition)";
+		#else
+		versionString += "\n(Standard Edition)";
+		#end
 		#end
 
 		var versionText = new FlxText(10, 10, 620, versionString, 16);
