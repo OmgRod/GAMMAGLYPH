@@ -90,6 +90,7 @@ jobs:
           mkdir -p pages_site
           find pages_site -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'nightly' -exec rm -rf {} +
           cp -r export/html5/bin/* pages_site/
+          sed -i "s/GAMMAGLYPH\.js/GAMMAGLYPH.js?v=${{ github.sha }}/g" pages_site/index.html
 
       - name: Persist to gh-pages branch
         run: |

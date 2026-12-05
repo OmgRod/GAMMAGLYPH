@@ -336,6 +336,7 @@ jobs:
           rm -rf pages_site/nightly
           mkdir -p pages_site/nightly
           cp -r export/html5/bin/* pages_site/nightly/
+          sed -i "s/GAMMAGLYPH\.js/GAMMAGLYPH.js?v=${{ github.sha }}/g" pages_site/nightly/index.html
 
       - name: Persist to gh-pages branch
         run: |
