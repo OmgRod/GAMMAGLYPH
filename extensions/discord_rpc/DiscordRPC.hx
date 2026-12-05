@@ -54,6 +54,7 @@ class DiscordRPC
 
 		Thread.create(function():Void
 		{
+			var retryTicks:Int = 0;
 			while (running)
 			{
 				Discord_rpc.runCallbacks();
@@ -66,6 +67,7 @@ class DiscordRPC
 
 					if (evt == "READY")
 					{
+						retryTicks = 0;
 						handleReady();
 					}
 					else if (StringTools.startsWith(evt, "DISCONNECTED:"))
@@ -75,6 +77,17 @@ class DiscordRPC
 					else if (StringTools.startsWith(evt, "ERROR:"))
 					{
 						handleError(evt.substr("ERROR:".length));
+					}
+				}
+
+				if (!connected && running)
+				{
+					retryTicks++;
+					if (retryTicks >= 3)
+					{
+						retryTicks = 0;
+						Discord_rpc.shutdown();
+						Discord_rpc.init(appClientId);
 					}
 				}
 

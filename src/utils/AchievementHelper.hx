@@ -88,6 +88,23 @@ class AchievementHelper
 		}
 	];
 
+	public static function get(id:String):Null<AchievementDef>
+	{
+		if (id == null)
+			return null;
+		return ACHIEVEMENTS.get(id.toLowerCase());
+	}
+
+	public static function getByMedalId(medalId:Int):Null<AchievementDef>
+	{
+		for (def in ACHIEVEMENTS)
+		{
+			if (def.medalId == medalId)
+				return def;
+		}
+		return null;
+	}
+
 	public static function unlock(id:String):Void
 	{
 		if (id == null)
@@ -105,7 +122,8 @@ class AchievementHelper
 		}
 
 		#if NEWGROUNDS_ON
-		NewgroundsHelper.unlockMedal(def.medalId, false);
+		if (def.medalId > 0)
+			NewgroundsHelper.unlockMedal(def.medalId, false);
 		#end
 
 		#if (android && GOOGLE_PLAY_GAMES)

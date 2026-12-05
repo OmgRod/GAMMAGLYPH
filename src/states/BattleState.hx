@@ -53,6 +53,7 @@ class BattleState extends FlxState
 	public var bossConfig:BossConfig;
 	public var attackManager:AttackManager;
 	public var roundCount:Int = 1;
+	private var battleStartTimestamp:Float = 0;
 
 	public var boxBounds:FlxRect;
 	public var bossSprite:BossSprite;
@@ -98,15 +99,7 @@ class BattleState extends FlxState
 		controller = FightRegistry.getController(bossId);
 		bossConfig = controller.getConfig();
 
-		#if desktop
-		DiscordRPC.setPresence({
-			details: "Fighting " + bossConfig.name,
-			state: "In Battle",
-			largeImageKey: "icon",
-			largeImageText: "GAMMAGLYPH",
-			startTimestamp: Date.now().getTime() / 1000
-		});
-		#end
+		battleStartTimestamp = Date.now().getTime() / 1000;
 
 		if (GameData.playerHealth <= 0)
 		{
@@ -129,6 +122,7 @@ class BattleState extends FlxState
 		GameData.attackOnHold = false;
 		GameData.resetWheelModifiers();
 		roundCount = 1;
+		updateDiscordPresence();
 
 		if (bossConfig.musicPath != null && bossConfig.musicPath != "")
 		{
@@ -525,6 +519,7 @@ class BattleState extends FlxState
 
 		attacksRemainingInCycle--;
 		roundCount++;
+		updateDiscordPresence();
 
 		GameData.battlePhase = ENEMY;
 		GameData.canMoveSoul = true;
@@ -573,6 +568,7 @@ class BattleState extends FlxState
 	public function damageBoss(amount:Float):Void
 	{
 		GameData.enemyHealth -= amount;
+		updateDiscordPresence();
 		triggerBossHurt(Std.int(amount));
 		checkBattleEnd();
 	}
@@ -580,6 +576,7 @@ class BattleState extends FlxState
 	public function healPlayer(amount:Float):Void
 	{
 		GameData.playerHealth = Math.min(GameData.maxPlayerHealth, GameData.playerHealth + amount);
+		updateDiscordPresence();
 	}
 
 	public function damagePlayer(amount:Float):Void
@@ -590,6 +587,7 @@ class BattleState extends FlxState
 		if (DebugSettings.godMode)
 			return;
 		GameData.playerHealth -= amount;
+		updateDiscordPresence();
 
 		if (soul != null)
 		{
@@ -704,5 +702,20 @@ class BattleState extends FlxState
 
 		controller.onBattleEnd(this, false);
 		FlxG.switchState(() -> new GameOverState(bossId));
+	}
+
+	private function updateDiscordPresence():Void
+	{
+		if (bossConfig == null)
+			return;
+		utils.DiscordHelper.setBattlePresence(
+			bossConfig.name,
+			GameData.playerHealth,
+			GameData.maxPlayerHealth,
+			GameData.enemyHealth,
+			GameData.originalBossHealth,
+			roundCount,
+			battleStartTimestamp
+		);
 	}
 }

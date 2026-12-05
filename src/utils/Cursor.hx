@@ -141,7 +141,9 @@ class Cursor
 		if (obj == null || !obj.visible)
 			return false;
 
-		return (x + 10) >= obj.x && x <= (obj.x + obj.width) && (y + 10) >= obj.y && y <= (obj.y + obj.height);
+		var cx = x + 5;
+		var cy = y + 5;
+		return cx >= obj.x && cx <= (obj.x + obj.width) && cy >= obj.y && cy <= (obj.y + obj.height);
 	}
 
 	public static function warpTo(gx:Float, gy:Float):Void

@@ -33,9 +33,7 @@ class TextButton extends FlxText
 			this.font = fontPath;
 		}
 
-		this.antialiasing = false;
-		this.textField.antiAliasType = openfl.text.AntiAliasType.NORMAL;
-		this.textField.sharpness = 400;
+		UIHelper.stylePixelText(this);
 
 		this.onClick = onClick;
 		this.enabled = enabled;
@@ -49,9 +47,9 @@ class TextButton extends FlxText
 	{
 		super.update(elapsed);
 
-		if (!enabled)
+		if (!enabled || DialogueBox.isAnyOpen || (DialogueBox.closedTicks >= 0 && FlxG.game.ticks - DialogueBox.closedTicks <= 1))
 		{
-			color = 0xFF777777;
+			color = enabled ? defaultColor : 0xFF777777;
 			isPressed = false;
 			return;
 		}

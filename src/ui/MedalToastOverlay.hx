@@ -10,6 +10,7 @@ import openfl.text.TextField;
 import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 import openfl.utils.Assets;
+import utils.AchievementHelper;
 
 private enum ToastPhase
 {
@@ -86,23 +87,16 @@ class MedalToastOverlay extends Sprite
 		show(achievementName, achievementDescription, iconDisp);
 	}
     
-    public static function showMedal(medalId:Int, medalName:String, medalDescription:String):Void
+	public static function showMedal(medalId:Int, medalName:String, medalDescription:String):Void
 	{
-		var iconDisp:DisplayObject = null;
-		var medalIconPath:String = 'assets/medals/$medalId.png';
-
-		if (Assets.exists(medalIconPath))
+		var def = AchievementHelper.getByMedalId(medalId);
+		if (def != null)
 		{
-			var bmpData:BitmapData = Assets.getBitmapData(medalIconPath);
-			if (bmpData != null)
-			{
-				var bmp = new Bitmap(bmpData);
-				bmp.smoothing = false;
-				iconDisp = bmp;
-			}
+			showAchievement(def.id, medalName, medalDescription);
+			return;
 		}
 
-		show(medalName, medalDescription, iconDisp);
+		show(medalName, medalDescription, null);
 	}
 
 	public static function showBitmapData(medalName:String, medalDescription:String, ?bitmapData:BitmapData):Void

@@ -36,13 +36,7 @@ class FightSelectState extends FlxState
 	{
 		super.create();
 
-		#if desktop
-		DiscordRPC.setPresence({
-			details: "Selecting a Fight",
-			largeImageKey: "icon",
-			largeImageText: "GAMMAGLYPH"
-		});
-		#end
+		utils.DiscordHelper.setPresence("Selecting a Fight");
 
 		background = new FlxSprite();
 		background.loadGraphic("assets/costumes/fightSelect.png");

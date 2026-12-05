@@ -71,9 +71,7 @@ class DebugMenuSubState extends PopupSubState
 				getter: () -> DebugSettings.showFlixelDebugger,
 				setter: v -> {
 					DebugSettings.showFlixelDebugger = v;
-					#if debug
-					FlxG.debugger.visible = v;
-					#end
+					DebugSettings.applyFlixelDebugger();
 				}
 			}
 		];

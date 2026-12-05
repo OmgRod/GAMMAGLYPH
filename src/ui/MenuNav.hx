@@ -93,7 +93,7 @@ class MenuNav
 			FlxG.keys.justPressed.UP    || FlxG.keys.justPressed.DOWN  ||
 			FlxG.keys.justPressed.LEFT  || FlxG.keys.justPressed.RIGHT ||
 			FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.Z     ||
-			FlxG.keys.justPressed.BACKSPACE;
+			FlxG.keys.justPressed.BACKSPACE || FlxG.keys.justPressed.ESCAPE;
 
 		if (anyPadInput || anyKeyNav)
 		{
@@ -191,7 +191,7 @@ class MenuNav
 			_triggerFocus();
 		}
 
-		var backJust:Bool = FlxG.keys.justPressed.BACKSPACE;
+		var backJust:Bool = FlxG.keys.justPressed.BACKSPACE || FlxG.keys.justPressed.ESCAPE;
 		if (pad != null && pad.justPressed.B) backJust = true;
 
 		if (backJust && _inputGuard <= 0 && _backCallback != null)

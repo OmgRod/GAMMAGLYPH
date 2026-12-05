@@ -1,5 +1,6 @@
 package ui;
 
+import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxGroup;
 import flixel.math.FlxPoint;
@@ -80,6 +81,13 @@ class BossButton extends FlxGroup
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
+
+		if (DialogueBox.isAnyOpen || (DialogueBox.closedTicks >= 0 && FlxG.game.ticks - DialogueBox.closedTicks <= 1))
+		{
+			label.color = defaultColor;
+			isPressed = false;
+			return;
+		}
 
 		var hovered:Bool = hitbox.containsPoint(FlxPoint.weak(Cursor.x, Cursor.y));
 

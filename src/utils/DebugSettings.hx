@@ -18,6 +18,7 @@ class DebugSettings
 		#if debug
 		if (FlxG.save.data.debugSettings == null)
 		{
+			applyFlixelDebugger();
 			saveToSave();
 			return;
 		}
@@ -33,7 +34,20 @@ class DebugSettings
 		if (d.showFlixelDebugger != null) showFlixelDebugger = d.showFlixelDebugger;
 
 		FlxG.debugger.drawDebug = showHitboxes;
+		applyFlixelDebugger();
+		FlxG.signals.postStateSwitch.add(function()
+		{
+			if (!showFlixelDebugger)
+				FlxG.debugger.visible = false;
+		});
+		#end
+	}
+
+	public static function applyFlixelDebugger():Void
+	{
+		#if debug
 		FlxG.debugger.visible = showFlixelDebugger;
+		FlxG.debugger.toggleKeys = showFlixelDebugger ? [GRAVEACCENT, F2] : [];
 		#end
 	}
 

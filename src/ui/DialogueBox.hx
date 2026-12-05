@@ -29,6 +29,7 @@ private enum DialogueToken {
 class DialogueBox extends FlxGroup
 {
 	public static var closedTicks:Int = -1;
+	public static var isAnyOpen:Bool = false;
 	public var isActive(default, null):Bool = false;
 	public var isTop(default, null):Bool = false;
 
@@ -94,6 +95,7 @@ class DialogueBox extends FlxGroup
 		this.queue = lines.copy();
 		this.onComplete = onComplete;
 		this.isActive = true;
+		isAnyOpen = true;
 		if (FlxG.state != null && FlxG.state.members.indexOf(this) != -1)
 		{
 			FlxG.state.remove(this, true);
@@ -160,6 +162,10 @@ class DialogueBox extends FlxGroup
 		{
 			return FlxG.random.getObject(currentVoicePool);
 		}
+		if (currentCharacter == null || currentCharacter == "")
+		{
+			return "assets/sounds/dialog/snd_txt.wav";
+		}
 		return 'assets/sounds/dialog/snd_txt$currentCharacter.wav';
 	}
 
@@ -186,7 +192,7 @@ class DialogueBox extends FlxGroup
 			}
 			voiceCooldown = VOICE_POOL_COOLDOWN;
 		}
-		else if (currentCharacter != "")
+		else
 		{
 			var path = getBlipSoundPath();
 			if (Assets.exists(path))
@@ -400,6 +406,7 @@ class DialogueBox extends FlxGroup
 		stepTimer.cancel();
 		stopActiveVoiceSound();
 		isActive = false;
+		isAnyOpen = false;
 		closedTicks = FlxG.game.ticks;
 		isTyping = false;
 		setVisibleState(false);

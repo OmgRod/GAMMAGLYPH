@@ -4,6 +4,7 @@ import flixel.FlxG;
 import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.util.FlxAxes;
+import flixel.util.FlxColor;
 
 class UIHelper
 {
@@ -34,14 +35,36 @@ class UIHelper
 		return btn;
 	}
 
+	public static function createTitle(text:String, y:Float = 18, size:Int = 32):FlxText
+	{
+		var title = new FlxText(0, y, FlxG.width, text, size);
+		stylePixelText(title);
+		title.color = FlxColor.YELLOW;
+		title.alignment = CENTER;
+		return title;
+	}
+
 	public static function stylePixelText(txt:FlxText):Void
 	{
 		txt.font = FONT;
 		txt.antialiasing = false;
+		txt.pixelPerfectRender = true;
+		txt.pixelPerfectPosition = true;
 		if (txt.textField != null)
 		{
-			txt.textField.antiAliasType = openfl.text.AntiAliasType.NORMAL;
+			txt.textField.antiAliasType = openfl.text.AntiAliasType.ADVANCED;
 			txt.textField.sharpness = 400;
+			if (txt.size <= 14)
+			{
+				var fmt = txt.textField.defaultTextFormat;
+				if (fmt != null)
+				{
+					fmt.letterSpacing = 1;
+					txt.textField.defaultTextFormat = fmt;
+					if (txt.text != null && txt.text.length > 0)
+						txt.textField.setTextFormat(fmt);
+				}
+			}
 		}
 	}
 }

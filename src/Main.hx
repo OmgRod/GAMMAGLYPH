@@ -40,19 +40,7 @@ class Main extends Sprite
 
 	private function initDiscordRPC():Void
 	{
-		#if desktop
-		DiscordRPC.init("1578119587407335476");
-		DiscordRPC.setPresence({
-			details: "Starting GAMMAGLYPH",
-			largeImageKey: "icon",
-			largeImageText: "GAMMAGLYPH",
-			startTimestamp: Date.now().getTime() / 1000
-		});
-		lime.app.Application.current.onExit.add(function(_)
-		{
-			DiscordRPC.shutdown();
-		});
-		#end
+		utils.DiscordHelper.init();
 	}
 
 	private function initSaveData():Void

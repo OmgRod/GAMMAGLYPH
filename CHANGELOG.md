@@ -11,6 +11,15 @@
 - [DEVELOPERS] Added a debug menu to test out new features more easily
 - [DESKTOP] Added full Discord RPC support
 - [ANDROID] Added Google Play Games integration (for whenever the Google Play version releases)
+- Added a new web release of the game (stable + nightly available)
+
+### CHANGES
+
+- Made the game's UI look a lot cleaner by not having dedicated images for static menus (e.g. credits)
+
+### REMOVALS
+
+- Removed some unused textures (more may be removed in the future)
 
 ### BUGFIXES
 
@@ -19,6 +28,7 @@
 - Added back the dark fountain background in King's fight
 - Fixed the pause button on mobile
 - Fixed some speech bubble "quotes" not fitting the speech bubbles they were assigned (by scaling down the text)
+- Fixed "no character" dialogue blips not playing
 
 ## v2.0
 

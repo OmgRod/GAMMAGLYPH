@@ -33,13 +33,7 @@ class TitleState extends FlxState
 	{
 		super.create();
 
-		#if desktop
-		DiscordRPC.setPresence({
-			details: "Title Screen",
-			largeImageKey: "icon",
-			largeImageText: "GAMMAGLYPH"
-		});
-		#end
+		utils.DiscordHelper.setPresence("Title Screen");
 
 		FlxG.mouse.visible = true;
 
@@ -50,9 +44,22 @@ class TitleState extends FlxState
 		add(background);
 
 		foreground = new FlxSprite();
-		foreground.loadGraphic("assets/costumes/title.png");
-		foreground.screenCenter();
+		foreground.loadGraphic("assets/costumes/splash/logoTransparent.png");
+		foreground.scale.set(0.75, 0.75);
+		foreground.updateHitbox();
+		foreground.screenCenter(X);
+		foreground.y = 36;
 		add(foreground);
+
+		var disclaimer = new flixel.text.FlxText(104, 384, FlxG.width - 110,
+			"GAMMAGLYPH is a game by OmgRod and is not affiliated with, endorsed by, or associated with\n"
+			+ "DELTARUNE by Toby Fox.\n\n"
+			+ "Also watch out for spoilers!",
+			12
+		);
+		UIHelper.stylePixelText(disclaimer);
+		disclaimer.color = flixel.util.FlxColor.YELLOW;
+		add(disclaimer);
 
 		new FlxTimer().start(0.1, (_) -> {
 			bgIndex = (bgIndex + 1) % 5;
@@ -163,6 +170,18 @@ class TitleState extends FlxState
 				}
 			},
 			#end
+			#if (html5 && WEB_HOSTED)
+			{
+				label: #if NIGHTLY "Switch to Stable" #else "Switch to Nightly" #end,
+				callback: () -> {
+					#if NIGHTLY
+					js.Browser.window.location.href = "../";
+					#else
+					js.Browser.window.location.href = "nightly/";
+					#end
+				}
+			},
+			#end
 		];
 
 		var startY:Float = 180;
@@ -187,7 +206,8 @@ class TitleState extends FlxState
 
 	private function createVersionLabel():Void
 	{
-		var versionString:String = "v2.0";
+		var appVersion:String = openfl.Lib.application.meta.get("version");
+		var versionString:String = "v" + (appVersion != null ? appVersion : "Unknown Version");
 		#if NEWGROUNDS_ON
 		versionString += "\n(Newgrounds Edition)";
 		#end

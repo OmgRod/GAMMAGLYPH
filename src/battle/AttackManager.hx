@@ -393,10 +393,8 @@ class AttackManager extends FlxBasic
 		state.add(umbrellaSprite);
 
 		var box = state.boxBounds;
-		var prefixes = ["elnina", "lanino"];
-		for (i in 0...2)
+		function spawnBall(p:String, xFrac:Float, initialVx:Float):Void
 		{
-			var p = prefixes[i];
 			var s = new flixel.FlxSprite();
 			var firstPath = 'assets/costumes/attacks/${p}1.png';
 			if (Assets.exists(firstPath))
@@ -405,15 +403,15 @@ class AttackManager extends FlxBasic
 			}
 			else
 			{
-				s.makeGraphic(20, 20, i == 0 ? flixel.util.FlxColor.ORANGE : flixel.util.FlxColor.CYAN);
+				s.makeGraphic(20, 20, p == "elnina" ? flixel.util.FlxColor.ORANGE : flixel.util.FlxColor.CYAN);
 			}
-			s.x = box.x + box.width * (i == 0 ? 0.4 : 0.6) - s.width * 0.5;
+			s.x = box.x + box.width * xFrac - s.width * 0.5;
 			s.y = box.y + 16;
 			state.add(s);
 
 			laninoBalls.push({
 				sprite: s,
-				vx: (i == 0 ? 45.0 : -45.0),
+				vx: initialVx,
 				vy: 0.0,
 				prefix: p,
 				animTimer: 0.0,
@@ -421,10 +419,17 @@ class AttackManager extends FlxBasic
 			});
 		}
 
+		spawnBall("lanino", 0.6, -12.0);
+		timer(3.0, function(_)
+		{
+			if (isAttackRunning && umbrellaSprite != null)
+				spawnBall("elnina", 0.4, 12.0);
+		});
+
 		var elapsedAttack:Float = 0.0;
 		var step:Float = 1.0 / 60.0;
-		var gravity:Float = 360.0;
-		var bounceVy:Float = 285.0;
+		var gravity:Float = 320.0;
+		var bounceVy:Float = 320.0;
 
 		function tick():Void
 		{
@@ -477,20 +482,14 @@ class AttackManager extends FlxBasic
 					b.vx = -Math.abs(b.vx);
 				}
 
-				if (b.sprite.y <= box.y)
-				{
-					b.sprite.y = box.y;
-					b.vy = Math.abs(b.vy);
-				}
-
 				if (b.vy > 0 && b.sprite.overlaps(umbrellaSprite))
 				{
 					b.sprite.y = umbrellaSprite.y - b.sprite.height;
 					b.vy = -bounceVy;
 					var hitOffset:Float = ((b.sprite.x + b.sprite.width * 0.5) - (umbrellaSprite.x + umbrellaSprite.width * 0.5)) / (umbrellaSprite.width * 0.5);
-					b.vx = hitOffset * 95.0;
-					if (Math.abs(b.vx) < 20.0)
-						b.vx = (hitOffset >= 0 ? 20.0 : -20.0);
+					b.vx = hitOffset * 25.0;
+					if (Math.abs(b.vx) < 5.0)
+						b.vx = (hitOffset >= 0 ? 5.0 : -5.0);
 				}
 
 				if (b.sprite.y + b.sprite.height >= box.y + box.height)
