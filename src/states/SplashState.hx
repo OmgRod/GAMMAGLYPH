@@ -20,6 +20,7 @@ class SplashState extends FlxState
 	override public function create():Void
 	{
 		super.create();
+		bgColor = flixel.util.FlxColor.BLACK;
 
 		splashBG = new FlxSprite();
 		splashBG.loadGraphic("assets/costumes/splash/creator.png");
@@ -29,9 +30,9 @@ class SplashState extends FlxState
 		FlxTween.tween(splashBG, {alpha: 1}, 5 / 3, {
 			onComplete: (_) -> {
 				new FlxTimer().start(2, (_) -> {
-					splashBG.loadGraphic("assets/costumes/splash/black.png");
-
-					new FlxTimer().start(2, (_) -> {
+					FlxTween.tween(splashBG, {alpha: 0}, 1, {
+						onComplete: (_) -> {
+							new FlxTimer().start(1, (_) -> {
 						splashLogo = new FlxSprite();
 						splashLogo.loadGraphic("assets/costumes/splash/logoTransparent.png");
 						splashLogo.screenCenter();
@@ -55,6 +56,8 @@ class SplashState extends FlxState
 								});
 							}
 						});
+						});
+						}
 					});
 				});
 			}
