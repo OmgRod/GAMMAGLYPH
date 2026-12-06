@@ -180,6 +180,7 @@ jobs:
   publish-storefront:
     name: Publish to Storefront
     needs: release
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_ios == 'true' || github.event.inputs.build_android == 'true' || github.event.inputs.build_windows == 'true' || github.event.inputs.build_macos == 'true' || github.event.inputs.build_linux == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Publish iOS

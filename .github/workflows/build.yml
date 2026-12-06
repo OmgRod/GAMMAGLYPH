@@ -36,7 +36,7 @@ on:
 jobs:
   build-windows:
     name: Windows
-    if: ${{ inputs.build_windows == null || inputs.build_windows }}
+    if: ${{ inputs.build_windows == null || inputs.build_windows == true }}
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -67,7 +67,7 @@ jobs:
 
   build-macos:
     name: macOS (No CodeSign)
-    if: ${{ inputs.build_macos == null || inputs.build_macos }}
+    if: ${{ inputs.build_macos == null || inputs.build_macos == true }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -97,7 +97,7 @@ jobs:
 
   build-linux:
     name: Linux
-    if: ${{ inputs.build_linux == null || inputs.build_linux }}
+    if: ${{ inputs.build_linux == null || inputs.build_linux == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -129,7 +129,7 @@ jobs:
 
   build-html5:
     name: HTML5 (Standard)
-    if: ${{ inputs.build_html5 == null || inputs.build_html5 }}
+    if: ${{ inputs.build_html5 == null || inputs.build_html5 == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -155,7 +155,7 @@ jobs:
 
   build-html5-newgrounds:
     name: HTML5 (Newgrounds)
-    if: ${{ inputs.build_html5 == null || inputs.build_html5 }}
+    if: ${{ inputs.build_html5 == null || inputs.build_html5 == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -181,7 +181,7 @@ jobs:
 
   build-android:
     name: Android (APK)
-    if: ${{ inputs.build_android == null || inputs.build_android }}
+    if: ${{ inputs.build_android == null || inputs.build_android == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -236,7 +236,7 @@ jobs:
 
   build-android-signed-aab:
     name: Android (Signed AAB)
-    if: ${{ inputs.build_android == null || inputs.build_android }}
+    if: ${{ inputs.build_android == null || inputs.build_android == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -281,7 +281,7 @@ jobs:
 
   build-ios:
     name: iOS (No CodeSign)
-    if: ${{ inputs.build_ios == null || inputs.build_ios }}
+    if: ${{ inputs.build_ios == null || inputs.build_ios == true }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -311,7 +311,7 @@ jobs:
 
   build-pages:
     name: GitHub Pages (Nightly HTML5)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (inputs.build_html5 == null || inputs.build_html5)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (inputs.build_html5 == null || inputs.build_html5 == true)
     runs-on: ubuntu-latest
     permissions:
       contents: write
