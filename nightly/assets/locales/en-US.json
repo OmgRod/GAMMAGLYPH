@@ -1,0 +1,288 @@
+{
+  "Made for the 'So Bad It's Good' Jam 2026": "credits.jam",
+  "achievement": {
+    "dog": {
+      "desc": "You discovered the dog room.",
+      "name": "It's a [[SECRET]]..."
+    },
+    "flowery": {
+      "desc": "You defeated Flowery",
+      "name": "All According to Plant"
+    },
+    "gerson": {
+      "desc": "You defeated Old Man Gerson",
+      "name": "Gya ha ha!"
+    },
+    "hitbox": {
+      "desc": "You walked into a wall and got sent back to spawn.",
+      "name": "[[HYPERLINK BLOCKED]]"
+    },
+    "jackenstein": {
+      "desc": "You defeated Jackenstein",
+      "name": "Your Too Bright"
+    },
+    "jevil": {
+      "desc": "You defeated Jevil",
+      "name": "Chaos, Chaos!"
+    },
+    "king": {
+      "desc": "You defeated King",
+      "name": "Royal Flush"
+    },
+    "knight": {
+      "desc": "You defeated The Roaring Knight",
+      "name": "Fountain Sealer"
+    },
+    "pink": {
+      "desc": "You defeated Pink",
+      "name": "Cutie Revolution"
+    },
+    "queen": {
+      "desc": "You defeated Queen",
+      "name": "Potassium Deficient No More"
+    },
+    "spamton": {
+      "desc": "You defeated Spamton NEO",
+      "name": "Now's Your Chance!"
+    },
+    "tenna": {
+      "desc": "You defeated Tenna",
+      "name": "That's All Folks!"
+    }
+  },
+  "achievements": {
+    "counter": "Unlocked: {0} / {1}",
+    "locked_boss": "You haven't unlocked this boss yet.",
+    "locked_secret_boss": "You haven't unlocked this secret boss yet.",
+    "next": "NEXT >",
+    "page": "Page {0} / {1}",
+    "prev": "< PREV",
+    "secret_desc": "Secret achievement",
+    "title": "ACHIEVEMENTS"
+  },
+  "boss": {
+    "jevil": {
+      "default1": "CHAOS, CHAOS!",
+      "default2": "I CAN DO ANYTHING!",
+      "default3": "BYE BYE!",
+      "impossible": "NO MORE TURNS! NO MORE GAMES! DIE, DIE!",
+      "round1": "CHAOS, CHAOS, CATCH ME IF YOU CAN!",
+      "round2": "SHALL WE PLAY THE RING-AROUND?",
+      "round3": "MY HEARTS GO OUT TO ALL YOU SINNERS!",
+      "round4": "PIIP PIIP, LET'S RIDE THE CAROUSEL GAME.",
+      "round5": "HEE HEE, HAVING FUN!? JOIN THE CLUB!",
+      "round6": "HEARTS, DIAMONDS, I CAN DO ANYTHING!",
+      "round7": "WHO KEEPS SPINNING THE WORLD AROUND?",
+      "round8": "YOU KIDS ARE REALLY KEEPING UP!",
+      "round9": "NU-HA!! I NEVER HAD SUCH FUN, FUN!!"
+    },
+    "king": {
+      "default1": "PERISH!",
+      "default2": "Bow before the King!",
+      "impossible": "NO MORE ROUNDS. NO MORE TURNS. PERISH!",
+      "round1": "Behold my true, un-placeholder form!",
+      "round2": "Do you still find me amusing, Lightners?!",
+      "round3": "No more technical difficulties. Only destruction!",
+      "round4": "I will crush you into literal pixels!",
+      "round5": "Quiet! Your dialogue cannot save you now!",
+      "round6": "Why do you refuse to kneel?!",
+      "round7": "I am the King of this world! You are NOTHING!",
+      "round8": "Enough of this stalling! FALL!",
+      "round9": "I will tear your SOUL to pieces!"
+    },
+    "name": {
+      "ch6_boss": "CH6 Boss",
+      "ch6_secret": "CH6 Secret Boss",
+      "ch7_boss": "CH7 Boss",
+      "ch7_secret": "CH7 Secret Boss",
+      "flowery": "Flowery",
+      "gerson": "Old Man\nGerson",
+      "jackenstein": "Jackenstein",
+      "jevil": "Jevil",
+      "king": "King",
+      "knight": "The Roaring\nKnight",
+      "pink": "Pink",
+      "queen": "Queen",
+      "spamton": "Spamton\nNEO",
+      "tenna": "Tenna"
+    },
+    "queen": {
+      "default1": "(Regal Laughter)",
+      "default2": "Perish Under My Bosom Or Whatever",
+      "default3": "I'm Computer",
+      "impossible": "But I've Been: Secretly Downloading My Ultimate Move The Whole Time",
+      "round1": "You Are Just In Time To Witness My World Domination",
+      "round2": "Not Bad You Foolish Children",
+      "round3": "But No Matter How Long This Battle Drags On",
+      "round4": "I Can Simply Make Another Barrier Using My: Drink",
+      "round5": "Bottoms Up",
+      "round6": "Wait A Second",
+      "round7": "Hey Chat Does Anyone Know What Happened To That Stuff",
+      "round8": "What The",
+      "round9": "What Are You Doing"
+    },
+    "spamton": {
+      "default1": "[[BIG SHOT]]!!",
+      "default2": "BUY! BUY! BUY!",
+      "impossible": "IT'S TIME TO MAKE A VERY [Special] DEAL!!",
+      "round1": "DON'T YOU WANNA BE A [BIG SHOT]?!",
+      "round2": "CAN A [Little Sponge] DO THIS?",
+      "round3": "CAN'T YOU SEE?! THIS BODY IS [200% Pure Freedom]!",
+      "round4": "GIVE ME YOUR [HeartShapedObject]!!",
+      "round5": "STOP SHOOTING!! YOU'RE RUINING THE [Merchandise]!",
+      "round6": "MY [Strings]!! WHO'S PULLING MY [Strings]?!",
+      "round7": "I'M NOT A [Puppet] ANYMORE! I'M A [Real Boy]!",
+      "round8": "[Hyperlink Blocked.]",
+      "round9": "IT BURNS!! OW! STOP! HELP ME! IT BURNS!!"
+    },
+    "tenna": {
+      "default1": "WE'VE GOT AN ALL-STAR CAST!",
+      "default2": "HOW BOUT A LITTLE SLICE OF LIFE!?",
+      "default3": "IT'S! TV! TIME!",
+      "impossible": "NO MORE ROUNDS. NO MORE TURNS. PERISH!",
+      "round1": "1000 POINTS, JUST 1000 POINTS AND I'LL GIVE IT UP! BUT DON'T THINK IT'S GONNA BE EASY!! BECAUSE TODAY... WE'VE GOT AN ALL-STAR CAST!",
+      "round2": "Haha, no way we can use that take! CUT!! CUT, I said! CUT! ... SMASH CUT!",
+      "round3": "You guys are so good, it's making me LAUGH! How about we play you a RIMSHOT!?",
+      "round4": "Sick of the CLASSICS!? We'll make 'em NEO! NEO shows, NEO programs, just watch, watch, WATCH!",
+      "round5": "Who SAYS an old CRT can't learn new tricks!? LOOK!! The 6PM show!? I'll show it at 5!!",
+      "round6": "Ratings!? HA! I'll show you CHARISMA! HD's nothing when you got NOSTALGIA!",
+      "round7": "Susie, you liked watching, didn't you!?! Come, on! Tell 'em! Tell 'em!",
+      "round8": "I'm still MARVELOUS! I'm still MYSTERIOUS! Toriel oughta know she doesn't NEED a new TV!!",
+      "round9": "That's it! It's time for the FINAL EPISODE! What will happen to our HEROES... When they REALIZE this show is NEVER gonna end!?"
+    }
+  },
+  "common": {
+    "no": "No",
+    "yes": "Yes"
+  },
+  "credits": {
+    "assets": "Most assets taken from The Spriters Resource",
+    "font": "Determination font by Lucca Cedro",
+    "music": "'Before the Story' arranged by PlayfulPiano\n'Faint Glow' arranged by TheFuriousNightFury\nAny other music credits listed on Bandcamp!\n(lmk if i missed anything!)",
+    "title": "CREDITS"
+  },
+  "debug": {
+    "debug_map": "Debug Map",
+    "disable_progression": "Disable Progression",
+    "flixel_debugger": "Flixel Debugger",
+    "god_mode": "God Mode",
+    "mobile_hud": "Mobile HUD",
+    "noclip": "Noclip",
+    "preview_bosses": "Preview Bosses",
+    "show_hitboxes": "Show Hitboxes",
+    "title": "DEBUG MENU"
+  },
+  "dialogue": {
+    "jevil": {
+      "jevil1": "* CHAOS,<wait=0.1> CHAOS!<wait=0.2> UNLESS YOU LIKED THE CALM,<wait=0.1> CALM!",
+      "jevil2": "* ...",
+      "jevil3": "* SEE MY LOVELY SPADES?<wait=0.2> THEY LIKE YOU VERY MUCH!",
+      "jevil4": "* SO MUCH THAT THEY WILL FLY STRAIGHT AT YOUR LITTLE HEART!",
+      "jevil5": "* ISN'T THAT NICE?<wait=0.2> SO FRIENDLY,<wait=0.1> FRIENDLY!",
+      "jevil6": "* UEE HEE HEE!<wait=0.2> SHARK-TO-SHARK!<wait=0.2> I WOULDN'T HAVE IT ANY OTHER WAY!",
+      "jevil7": "* BOUNCING, SPINNING, WINNING! LET THE GAME BEGIN!",
+      "ralsei1": "* Kris,<wait=0.3> it's getting really loud down here...",
+      "ralsei2": "* It sounds like...<wait=0.4> a carousel spinning out of control!",
+      "ralsei3": "* Hold onto your hats everyone!",
+      "ralsei4": "* ...Hey, that's completely unfair!",
+      "susie1": "* Wait,<wait=0.2> the floor is moving!",
+      "susie2": "* Sounds like a target practice to me."
+    },
+    "pre_king": {
+      "king1": "* So... you must be the so-called<wait=0.5> \\\"LIGHTERS\\\"<wait=0.2>..?",
+      "king2": "* ...",
+      "king3": "* Do not look at me like that.",
+      "king4": "* Yes, I am a giant red question mark.",
+      "king5": "* It is a... <wait=0.3> very intimidating fashion statement in the Dark World!",
+      "king6": "* ...What do you mean it looks like a placeholder?!",
+      "king7": "* SILENCE!",
+      "king8": "* I WILL SHOW YOU JUST HOW GENUINE MY TERROR IS!",
+      "ralsei1": "* Kris,<wait=0.3> we have finally reached the top!",
+      "ralsei2": "* Beyond this point lies King...<wait=0.4> a foe of pure terror!",
+      "ralsei3": "* ...Wait,<wait=0.2> why is his intro sprite just a giant red question mark?",
+      "ralsei4": "* Ummm...<wait=0.3> please pretend he looks intimidating!<wait=0.5><br>Here he comes!",
+      "ralsei5": "* Well..-"
+    },
+    "queen": {
+      "queen1": "* Greetings Little Lightners",
+      "queen2": "* I Have Prepared A 100% Organic Free-Range Ass-Kicking",
+      "queen3": "* Yes",
+      "queen4": "* It Is High In Fiber And Low In Your Chances Of Survival",
+      "queen5": "* LMAO",
+      "ralsei1": "* Wait,<wait=0.05> Susie,<wait=0.05> I don't think she means literal food...",
+      "ralsei2": "* Um, Queen?<wait=0.2> Is an 'ass-kicking' really certified organic?",
+      "susie1": "* Hell yeah!<wait=0.2> Finally,<wait=0.05> some good food!",
+      "susie2": "* Whatever!<wait=0.2> Bring it on,<wait=0.05> space scale!"
+    },
+    "spamton": {
+      "ralsei1": "* Um, excuse me, Mr. Spamton?<wait=0.25><br>Those wires look awfully tangled...<wait=0.2> are you sure that's safe?",
+      "spamton1": "* HEY EVERY      !! IT'S ME!!<br>EVERYBODY'S FAVORITE<wait=0.2> [[Number 1 Rated Salesman1997]]!!",
+      "spamton2": "* CAREFUL WITH THE [[Trash]] TALK,<wait=0.15> [Purple Lizard]!!<br>THIS IS A [[100% Genuine]]<wait=0.2> [[NEO]] BODY!!",
+      "spamton3": "* SAFE?!<wait=0.2> KID, I'M PRACTICALLY<wait=0.15> [[Unlimited Bandwidth]]!!<br>WATCH ME FLY!!<wait=0.25> ...JUST AS SOON AS I<wait=0.2> [[Unstick]] MY SHOE!!",
+      "spamton4": "* NOW'S YOUR CHANCE TO BE A<wait=0.2> [[BIG SHOT]]!!<br>[[Hyperlink Blocked.]]",
+      "susie1": "* ...Uh, Kris.<wait=0.25> Why is this weird little trash guy<br>hanging from the ceiling like a broken piñata?",
+      "susie2": "* Yeah, alright, I've seen enough.<wait=0.2><br>Let's knock this guy off his strings!"
+    }
+  },
+  "fight_select": {
+    "chapter_boss": "the Chapter {0} boss",
+    "unlock_main": "* To unlock this fight, defeat {0} 1 time!",
+    "unlock_secret": "* To unlock this secret fight, defeat {0} 3 times! ({1}/3)"
+  },
+  "language": {
+    "title": "LANGUAGE"
+  },
+  "medal": {
+    "unlocked": "Achievement Unlocked!",
+    "unlocked_ng": "Medal Unlocked!"
+  },
+  "pause": {
+    "continue": "Continue",
+    "debug_menu": "Debug Menu",
+    "quit": "Quit",
+    "restart": "Restart",
+    "title": "PAUSED"
+  },
+  "post_battle": {
+    "quit": "QUIT",
+    "retry": "RETRY"
+  },
+  "settings": {
+    "cloud_saves": "Cloud Saves (NG)",
+    "open_stats": "Open Stats Menu",
+    "reset_confirm": "Are you sure?",
+    "reset_data": "Reset Player Data",
+    "spoilers_off": "SPOILERS: Off",
+    "spoilers_on": "SPOILERS: On"
+  },
+  "stats": {
+    "fights_won": "Fights Won: {0}",
+    "last_enemy_hp": "Final Enemy Health (on previous game): {0}",
+    "last_player_hp": "Final Player Health (on previous game): {0}",
+    "launches_many": "This game was launched {0} times.",
+    "launches_one": "This game was launched 1 time.",
+    "spoilers": "Spoilers Allowed: {0}"
+  },
+  "title": {
+    "achievements": "Achievements",
+    "choose_fight": "Choose Your Fight",
+    "credits": "Credits",
+    "data_cleared": "* Your save data has been cleared.",
+    "debug_menu": "Debug Menu",
+    "disclaimer": "GAMMAGLYPH is a game by OmgRod and is not affiliated with, endorsed by, or associated with DELTARUNE by Toby Fox.\n\nAlso watch out for spoilers!",
+    "edition": {
+      "newgrounds": "(Newgrounds Edition)",
+      "nightly": "(Nightly Edition)",
+      "standard": "(Standard Edition)"
+    },
+    "leaderboard": "Leaderboard",
+    "quit": "Quit",
+    "secret_room": "test_room_donotclick",
+    "settings": "Settings",
+    "switch_nightly": "Switch to Nightly",
+    "switch_stable": "Switch to Stable"
+  },
+  "ui": {
+    "back": "Back"
+  }
+}

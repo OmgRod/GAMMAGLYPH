@@ -1,0 +1,288 @@
+{
+  "Made for the 'So Bad It's Good' Jam 2026": null,
+  "achievement": {
+    "dog": {
+      "desc": null,
+      "name": null
+    },
+    "flowery": {
+      "desc": null,
+      "name": null
+    },
+    "gerson": {
+      "desc": null,
+      "name": null
+    },
+    "hitbox": {
+      "desc": null,
+      "name": null
+    },
+    "jackenstein": {
+      "desc": null,
+      "name": null
+    },
+    "jevil": {
+      "desc": null,
+      "name": null
+    },
+    "king": {
+      "desc": null,
+      "name": null
+    },
+    "knight": {
+      "desc": null,
+      "name": null
+    },
+    "pink": {
+      "desc": null,
+      "name": null
+    },
+    "queen": {
+      "desc": null,
+      "name": null
+    },
+    "spamton": {
+      "desc": null,
+      "name": null
+    },
+    "tenna": {
+      "desc": null,
+      "name": null
+    }
+  },
+  "achievements": {
+    "counter": null,
+    "locked_boss": null,
+    "locked_secret_boss": null,
+    "next": null,
+    "page": null,
+    "prev": null,
+    "secret_desc": null,
+    "title": null
+  },
+  "boss": {
+    "jevil": {
+      "default1": null,
+      "default2": null,
+      "default3": null,
+      "impossible": null,
+      "round1": null,
+      "round2": null,
+      "round3": null,
+      "round4": null,
+      "round5": null,
+      "round6": null,
+      "round7": null,
+      "round8": null,
+      "round9": null
+    },
+    "king": {
+      "default1": null,
+      "default2": null,
+      "impossible": null,
+      "round1": null,
+      "round2": null,
+      "round3": null,
+      "round4": null,
+      "round5": null,
+      "round6": null,
+      "round7": null,
+      "round8": null,
+      "round9": null
+    },
+    "name": {
+      "ch6_boss": null,
+      "ch6_secret": null,
+      "ch7_boss": null,
+      "ch7_secret": null,
+      "flowery": null,
+      "gerson": null,
+      "jackenstein": null,
+      "jevil": null,
+      "king": null,
+      "knight": null,
+      "pink": null,
+      "queen": null,
+      "spamton": null,
+      "tenna": null
+    },
+    "queen": {
+      "default1": null,
+      "default2": null,
+      "default3": null,
+      "impossible": null,
+      "round1": null,
+      "round2": null,
+      "round3": null,
+      "round4": null,
+      "round5": null,
+      "round6": null,
+      "round7": null,
+      "round8": null,
+      "round9": null
+    },
+    "spamton": {
+      "default1": null,
+      "default2": null,
+      "impossible": null,
+      "round1": null,
+      "round2": null,
+      "round3": null,
+      "round4": null,
+      "round5": null,
+      "round6": null,
+      "round7": null,
+      "round8": null,
+      "round9": null
+    },
+    "tenna": {
+      "default1": null,
+      "default2": null,
+      "default3": null,
+      "impossible": null,
+      "round1": null,
+      "round2": null,
+      "round3": null,
+      "round4": null,
+      "round5": null,
+      "round6": null,
+      "round7": null,
+      "round8": null,
+      "round9": null
+    }
+  },
+  "common": {
+    "no": null,
+    "yes": null
+  },
+  "credits": {
+    "assets": null,
+    "font": null,
+    "music": null,
+    "title": null
+  },
+  "debug": {
+    "debug_map": null,
+    "disable_progression": null,
+    "flixel_debugger": null,
+    "god_mode": null,
+    "mobile_hud": null,
+    "noclip": null,
+    "preview_bosses": null,
+    "show_hitboxes": null,
+    "title": null
+  },
+  "dialogue": {
+    "jevil": {
+      "jevil1": null,
+      "jevil2": null,
+      "jevil3": null,
+      "jevil4": null,
+      "jevil5": null,
+      "jevil6": null,
+      "jevil7": null,
+      "ralsei1": null,
+      "ralsei2": null,
+      "ralsei3": null,
+      "ralsei4": null,
+      "susie1": null,
+      "susie2": null
+    },
+    "pre_king": {
+      "king1": null,
+      "king2": null,
+      "king3": null,
+      "king4": null,
+      "king5": null,
+      "king6": null,
+      "king7": null,
+      "king8": null,
+      "ralsei1": null,
+      "ralsei2": null,
+      "ralsei3": null,
+      "ralsei4": null,
+      "ralsei5": null
+    },
+    "queen": {
+      "queen1": null,
+      "queen2": null,
+      "queen3": null,
+      "queen4": null,
+      "queen5": null,
+      "ralsei1": null,
+      "ralsei2": null,
+      "susie1": null,
+      "susie2": null
+    },
+    "spamton": {
+      "ralsei1": null,
+      "spamton1": null,
+      "spamton2": null,
+      "spamton3": null,
+      "spamton4": null,
+      "susie1": null,
+      "susie2": null
+    }
+  },
+  "fight_select": {
+    "chapter_boss": null,
+    "unlock_main": null,
+    "unlock_secret": null
+  },
+  "language": {
+    "title": null
+  },
+  "medal": {
+    "unlocked": null,
+    "unlocked_ng": null
+  },
+  "pause": {
+    "continue": null,
+    "debug_menu": null,
+    "quit": null,
+    "restart": null,
+    "title": null
+  },
+  "post_battle": {
+    "quit": null,
+    "retry": null
+  },
+  "settings": {
+    "cloud_saves": null,
+    "open_stats": null,
+    "reset_confirm": null,
+    "reset_data": null,
+    "spoilers_off": null,
+    "spoilers_on": null
+  },
+  "stats": {
+    "fights_won": null,
+    "last_enemy_hp": null,
+    "last_player_hp": null,
+    "launches_many": null,
+    "launches_one": null,
+    "spoilers": null
+  },
+  "title": {
+    "achievements": null,
+    "choose_fight": null,
+    "credits": null,
+    "data_cleared": null,
+    "debug_menu": null,
+    "disclaimer": null,
+    "edition": {
+      "newgrounds": null,
+      "nightly": null,
+      "standard": null
+    },
+    "leaderboard": null,
+    "quit": null,
+    "secret_room": null,
+    "settings": null,
+    "switch_nightly": null,
+    "switch_stable": null
+  },
+  "ui": {
+    "back": null
+  }
+}
