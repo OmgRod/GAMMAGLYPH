@@ -54,12 +54,12 @@ jobs:
       id-token: write
     uses: ./.github/workflows/build.yml
     with:
-      build_windows: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_windows == 'true' }}
-      build_macos: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_macos == 'true' }}
-      build_linux: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_linux == 'true' }}
-      build_html5: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_html5 == 'true' }}
-      build_android: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_android == 'true' }}
-      build_ios: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_ios == 'true' }}
+      build_windows: ${{ github.event_name != 'workflow_dispatch' || inputs.build_windows }}
+      build_macos: ${{ github.event_name != 'workflow_dispatch' || inputs.build_macos }}
+      build_linux: ${{ github.event_name != 'workflow_dispatch' || inputs.build_linux }}
+      build_html5: ${{ github.event_name != 'workflow_dispatch' || inputs.build_html5 }}
+      build_android: ${{ github.event_name != 'workflow_dispatch' || inputs.build_android }}
+      build_ios: ${{ github.event_name != 'workflow_dispatch' || inputs.build_ios }}
     secrets: inherit
 
   release:
@@ -124,7 +124,7 @@ jobs:
   deploy-stable-pages:
     name: GitHub Pages (Stable HTML5)
     needs: release
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_html5 == 'true'
+    if: github.event_name != 'workflow_dispatch' || inputs.build_html5
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -180,11 +180,11 @@ jobs:
   publish-storefront:
     name: Publish to Storefront
     needs: release
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_ios == 'true' || github.event.inputs.build_android == 'true' || github.event.inputs.build_windows == 'true' || github.event.inputs.build_macos == 'true' || github.event.inputs.build_linux == 'true'
+    if: github.event_name != 'workflow_dispatch' || inputs.build_ios || inputs.build_android || inputs.build_windows || inputs.build_macos || inputs.build_linux
     runs-on: ubuntu-latest
     steps:
       - name: Publish iOS
-        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_ios == 'true'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_ios
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -197,7 +197,7 @@ jobs:
           description: ${{ github.event.inputs.release_notes || github.event.issue.body }}
 
       - name: Publish Android
-        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_android == 'true'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_android
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -209,7 +209,7 @@ jobs:
           description: ${{ github.event.inputs.release_notes || github.event.issue.body }}
 
       - name: Publish Windows
-        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_windows == 'true'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_windows
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -220,7 +220,7 @@ jobs:
           external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-windows.zip
 
       - name: Publish macOS
-        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_macos == 'true'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_macos
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -231,7 +231,7 @@ jobs:
           external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-macos.zip
 
       - name: Publish Linux
-        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_linux == 'true'
+        if: github.event_name != 'workflow_dispatch' || inputs.build_linux
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
