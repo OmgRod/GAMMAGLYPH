@@ -1,5 +1,4 @@
 {
-  "Made for the 'So Bad It's Good' Jam 2026": "credits.jam",
   "achievement": {
     "dog": {
       "desc": "You discovered the dog room.",
@@ -158,6 +157,7 @@
   "credits": {
     "assets": "Most assets taken from The Spriters Resource",
     "font": "Determination font by Lucca Cedro",
+    "jam": "Made for the 'So Bad It's Good' Jam 2026",
     "music": "'Before the Story' arranged by PlayfulPiano\n'Faint Glow' arranged by TheFuriousNightFury\nAny other music credits listed on Bandcamp!\n(lmk if i missed anything!)",
     "title": "CREDITS"
   },
@@ -222,6 +222,10 @@
       "spamton4": "* NOW'S YOUR CHANCE TO BE A<wait=0.2> [[BIG SHOT]]!!<br>[[Hyperlink Blocked.]]",
       "susie1": "* ...Uh, Kris.<wait=0.25> Why is this weird little trash guy<br>hanging from the ceiling like a broken piñata?",
       "susie2": "* Yeah, alright, I've seen enough.<wait=0.2><br>Let's knock this guy off his strings!"
+    },
+    "title": {
+      "secret_locked_1": "* This feature is currently...<wait=0.4> locked..?<wait=0.5>",
+      "secret_locked_2": "* Find the [[SECRET]] to unlock it..."
     }
   },
   "fight_select": {
@@ -247,8 +251,10 @@
     "quit": "QUIT",
     "retry": "RETRY"
   },
+  "secret_locked_3": "...",
   "settings": {
     "cloud_saves": "Cloud Saves (NG)",
+    "language": "Language",
     "open_stats": "Open Stats Menu",
     "reset_confirm": "Are you sure?",
     "reset_data": "Reset Player Data",
@@ -284,5 +290,27 @@
   },
   "ui": {
     "back": "Back"
+  },
+  "wheel": {
+    "result": {
+      "bullet_hell_extreme": "Shipping an IMPOSSIBLE attack!",
+      "button_shuffle": "Shows helpful buttons across the screen.",
+      "critical_strike": "Dealt {0} HP against enemy.",
+      "magnetic_soul": "Haven't shipped this one yet... :(",
+      "panic_heal": "Healed player by 30 HP.",
+      "sabotage_heal": "Healed boss by {0} HP.",
+      "soul_inversion": "Controls inverted for the next attack.",
+      "time_dilation": "Next attack nerfed."
+    },
+    "wedge": {
+      "bullet_hell_extreme": "BULLET HELL EXTREME",
+      "button_shuffle": "BUTTON SHUFFLE",
+      "critical_strike": "CRITICAL STRIKE",
+      "magnetic_soul": "MAGNETIC SOUL",
+      "panic_heal": "PANIC HEAL",
+      "sabotage_heal": "SABOTAGE HEAL",
+      "soul_inversion": "SOUL INVERSION",
+      "time_dilation": "TIME DILATION"
+    }
   }
 }
