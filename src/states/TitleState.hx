@@ -146,15 +146,15 @@ class TitleState extends FlxState
 						FlxG.sound.play("assets/sounds/fail.ogg");
 						dialogueBox.start([
 							{
-								text: "* This feature is currently...<wait=0.4> locked..?<wait=0.5>",
+								text: "dialogue.title.secret_locked_1",
 								delay: 0.025 + (1 / 30)
 							},
 							{
-								text: "* Find the [[SECRET]] to unlock it...",
+								text: "dialogue.title.secret_locked_2",
 								delay: 0.025 + (1 / 30)
 							},
 							{
-								text: "...",
+								text: "dialogue.title.secret_locked_3",
 								delay: (11 / 30)
 							}
 						]);

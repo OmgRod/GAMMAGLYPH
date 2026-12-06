@@ -1,5 +1,4 @@
 {
-  "Made for the 'So Bad It's Good' Jam 2026": null,
   "achievement": {
     "dog": {
       "desc": null,
@@ -158,6 +157,7 @@
   "credits": {
     "assets": null,
     "font": null,
+    "jam": null,
     "music": null,
     "title": null
   },
@@ -222,6 +222,10 @@
       "spamton4": null,
       "susie1": null,
       "susie2": null
+    },
+    "title": {
+      "secret_locked_1": null,
+      "secret_locked_2": null
     }
   },
   "fight_select": {
@@ -247,8 +251,10 @@
     "quit": null,
     "retry": null
   },
+  "secret_locked_3": null,
   "settings": {
     "cloud_saves": null,
+    "language": null,
     "open_stats": null,
     "reset_confirm": null,
     "reset_data": null,
@@ -284,5 +290,27 @@
   },
   "ui": {
     "back": null
+  },
+  "wheel": {
+    "result": {
+      "bullet_hell_extreme": null,
+      "button_shuffle": null,
+      "critical_strike": null,
+      "magnetic_soul": null,
+      "panic_heal": null,
+      "sabotage_heal": null,
+      "soul_inversion": null,
+      "time_dilation": null
+    },
+    "wedge": {
+      "bullet_hell_extreme": null,
+      "button_shuffle": null,
+      "critical_strike": null,
+      "magnetic_soul": null,
+      "panic_heal": null,
+      "sabotage_heal": null,
+      "soul_inversion": null,
+      "time_dilation": null
+    }
   }
 }
