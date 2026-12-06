@@ -14,6 +14,36 @@ on:
         required: false
         default: ''
         type: string
+      build_windows:
+        description: 'Build Windows'
+        required: false
+        default: true
+        type: boolean
+      build_macos:
+        description: 'Build macOS'
+        required: false
+        default: true
+        type: boolean
+      build_linux:
+        description: 'Build Linux'
+        required: false
+        default: true
+        type: boolean
+      build_html5:
+        description: 'Build HTML5'
+        required: false
+        default: true
+        type: boolean
+      build_android:
+        description: 'Build Android'
+        required: false
+        default: true
+        type: boolean
+      build_ios:
+        description: 'Build iOS'
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   build:
@@ -23,6 +53,13 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/build.yml
+    with:
+      build_windows: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_windows == 'true' }}
+      build_macos: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_macos == 'true' }}
+      build_linux: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_linux == 'true' }}
+      build_html5: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_html5 == 'true' }}
+      build_android: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_android == 'true' }}
+      build_ios: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_ios == 'true' }}
     secrets: inherit
 
   release:
@@ -49,10 +86,18 @@ jobs:
             fi
           done
 
-          cp artifacts/ios-ipa/GAMMAGLYPH.ipa release-files/gammaglyph.ipa
-          cp artifacts/android-build/GAMMAGLYPH.apk release-files/gammaglyph-unsigned.apk
-          cp artifacts/android-signed-apk/GAMMAGLYPH-signed.apk release-files/gammaglyph-signed.apk
-          cp artifacts/android-signed-aab/GAMMAGLYPH-signed.aab release-files/gammaglyph-googleplay.aab
+          if [ -f "artifacts/ios-ipa/GAMMAGLYPH.ipa" ]; then
+            cp artifacts/ios-ipa/GAMMAGLYPH.ipa release-files/gammaglyph.ipa
+          fi
+          if [ -f "artifacts/android-build/GAMMAGLYPH.apk" ]; then
+            cp artifacts/android-build/GAMMAGLYPH.apk release-files/gammaglyph-unsigned.apk
+          fi
+          if [ -f "artifacts/android-signed-apk/GAMMAGLYPH-signed.apk" ]; then
+            cp artifacts/android-signed-apk/GAMMAGLYPH-signed.apk release-files/gammaglyph-signed.apk
+          fi
+          if [ -f "artifacts/android-signed-aab/GAMMAGLYPH-signed.aab" ]; then
+            cp artifacts/android-signed-aab/GAMMAGLYPH-signed.aab release-files/gammaglyph-googleplay.aab
+          fi
 
           ls -lh release-files/
 
@@ -79,6 +124,7 @@ jobs:
   deploy-stable-pages:
     name: GitHub Pages (Stable HTML5)
     needs: release
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_html5 == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -137,6 +183,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Publish iOS
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_ios == 'true'
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -149,6 +196,7 @@ jobs:
           description: ${{ github.event.inputs.release_notes || github.event.issue.body }}
 
       - name: Publish Android
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_android == 'true'
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -160,6 +208,7 @@ jobs:
           description: ${{ github.event.inputs.release_notes || github.event.issue.body }}
 
       - name: Publish Windows
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_windows == 'true'
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -170,6 +219,7 @@ jobs:
           external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-windows.zip
 
       - name: Publish macOS
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_macos == 'true'
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}
@@ -180,6 +230,7 @@ jobs:
           external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-macos.zip
 
       - name: Publish Linux
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_linux == 'true'
         uses: OmgRod/Storefront@main
         with:
           storefront-url: ${{ secrets.STOREFRONT_URL }}

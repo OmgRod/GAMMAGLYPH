@@ -7,10 +7,36 @@ on:
     branches: [ "**" ]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      build_windows:
+        type: boolean
+        default: true
+        required: false
+      build_macos:
+        type: boolean
+        default: true
+        required: false
+      build_linux:
+        type: boolean
+        default: true
+        required: false
+      build_html5:
+        type: boolean
+        default: true
+        required: false
+      build_android:
+        type: boolean
+        default: true
+        required: false
+      build_ios:
+        type: boolean
+        default: true
+        required: false
 
 jobs:
   build-windows:
     name: Windows
+    if: ${{ inputs.build_windows == null || inputs.build_windows }}
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -41,6 +67,7 @@ jobs:
 
   build-macos:
     name: macOS (No CodeSign)
+    if: ${{ inputs.build_macos == null || inputs.build_macos }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -70,6 +97,7 @@ jobs:
 
   build-linux:
     name: Linux
+    if: ${{ inputs.build_linux == null || inputs.build_linux }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -101,6 +129,7 @@ jobs:
 
   build-html5:
     name: HTML5 (Standard)
+    if: ${{ inputs.build_html5 == null || inputs.build_html5 }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -126,6 +155,7 @@ jobs:
 
   build-html5-newgrounds:
     name: HTML5 (Newgrounds)
+    if: ${{ inputs.build_html5 == null || inputs.build_html5 }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -150,7 +180,8 @@ jobs:
           if-no-files-found: error
 
   build-android:
-    name: Android (Unsigned APK)
+    name: Android (APK)
+    if: ${{ inputs.build_android == null || inputs.build_android }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -178,46 +209,17 @@ jobs:
       - name: Configure Android NDK & Lime
         run: bash .github/scripts/android-setup.sh
 
-      - name: Build Android APK
+      - name: Build Android APK (Unsigned)
         run: bash .github/scripts/android-build.sh unsigned
 
-      - name: Upload Android Artifact
+      - name: Upload Unsigned Android APK
         uses: actions/upload-artifact@v4
         with:
           name: android-build
           path: export/gammaglyph-unsigned.apk
           if-no-files-found: error
 
-  build-android-signed-apk:
-    name: Android (Signed APK)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-
-      - name: Setup Haxe
-        uses: krdlab/setup-haxe@v1
-        with:
-          haxe-version: 4.3.7
-
-      - name: Install Haxelibs
-        run: bash .github/scripts/install-haxelibs.sh --with-hxcpp
-
-      - name: Configure Android NDK & Lime
-        run: bash .github/scripts/android-setup.sh
-
-      - name: Build and Sign Android APK
+      - name: Sign Android APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -234,6 +236,7 @@ jobs:
 
   build-android-signed-aab:
     name: Android (Signed AAB)
+    if: ${{ inputs.build_android == null || inputs.build_android }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -278,6 +281,7 @@ jobs:
 
   build-ios:
     name: iOS (No CodeSign)
+    if: ${{ inputs.build_ios == null || inputs.build_ios }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -307,7 +311,7 @@ jobs:
 
   build-pages:
     name: GitHub Pages (Nightly HTML5)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (inputs.build_html5 == null || inputs.build_html5)
     runs-on: ubuntu-latest
     permissions:
       contents: write
