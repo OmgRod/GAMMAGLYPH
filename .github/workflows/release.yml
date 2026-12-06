@@ -108,7 +108,7 @@ jobs:
           git push -u origin HEAD:gh-pages
 
       - name: Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: pages_site/
 
