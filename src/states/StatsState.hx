@@ -8,6 +8,7 @@ import flixel.util.FlxColor;
 import ui.MenuNav;
 import ui.UIHelper;
 import utils.GameData;
+import utils.TranslationService;
 
 class StatsState extends FlxState
 {
@@ -21,13 +22,17 @@ class StatsState extends FlxState
 		background.loadGraphic("assets/costumes/stats.png");
 		add(background);
 
-		var launchMsg = (GameData.launches == 1) ? "This game was launched 1 time." : 'This game was launched ${GameData.launches} times.';
+		var launchMsg = (GameData.launches == 1)
+			? TranslationService.get("stats.launches_one")
+			: TranslationService.get("stats.launches_many", [GameData.launches]);
 		var lines = [
 			launchMsg,
-			'Fights Won: ${GameData.wins}',
-			'Spoilers Allowed: ${GameData.spoilersAllowed ? "Yes" : "No"}',
-			'Final Player Health (on previous game): ${GameData.lastPlayerHealth}',
-			'Final Enemy Health (on previous game): ${GameData.lastEnemyHealth}'
+			TranslationService.get("stats.fights_won", [GameData.wins]),
+			TranslationService.get("stats.spoilers", [
+				GameData.spoilersAllowed ? TranslationService.get("common.yes") : TranslationService.get("common.no")
+			]),
+			TranslationService.get("stats.last_player_hp", [GameData.lastPlayerHealth]),
+			TranslationService.get("stats.last_enemy_hp", [GameData.lastEnemyHealth])
 		];
 
 		var statsText = new FlxText(20, 90, 600, lines.join("\n"), 16);

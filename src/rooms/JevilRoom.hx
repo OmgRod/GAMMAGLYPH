@@ -65,13 +65,13 @@ class JevilRoom extends BaseRoom
 
 		state.dialogueBox.start([
 			{
-				text: "* Kris,<wait=0.3> it's getting really loud down here...",
+				text: "dialogue.jevil.ralsei1",
 				character: "ral",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* It sounds like...<wait=0.4> a carousel spinning out of control!",
+				text: "dialogue.jevil.ralsei2",
 				character: "ral",
 				mood: "surprised",
 				delay: 0.025 + (1 / 30)
@@ -92,13 +92,13 @@ class JevilRoom extends BaseRoom
 
 		state.dialogueBox.start([
 			{
-				text: "* Wait,<wait=0.2> the floor is moving!",
+				text: "dialogue.jevil.susie1",
 				character: "ral",
 				mood: "shocked",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Hold onto your hats everyone!",
+				text: "dialogue.jevil.ralsei3",
 				character: "ral",
 				mood: "surprised",
 				delay: 0.025 + (1 / 30)
@@ -132,55 +132,55 @@ class JevilRoom extends BaseRoom
 	{
 		state.dialogueBox.start([
 			{
-				text: "* CHAOS,<wait=0.1> CHAOS!<wait=0.2> UNLESS YOU LIKED THE CALM,<wait=0.1> CALM!",
+				text: "dialogue.jevil.jevil1",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* ...",
+				text: "dialogue.jevil.jevil2",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* SEE MY LOVELY SPADES?<wait=0.2> THEY LIKE YOU VERY MUCH!",
+				text: "dialogue.jevil.jevil3",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* SO MUCH THAT THEY WILL FLY STRAIGHT AT YOUR LITTLE HEART!",
+				text: "dialogue.jevil.jevil4",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* ISN'T THAT NICE?<wait=0.2> SO FRIENDLY,<wait=0.1> FRIENDLY!",
+				text: "dialogue.jevil.jevil5",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* ...Hey, that's completely unfair!",
+				text: "dialogue.jevil.ralsei4",
 				character: "ral",
 				mood: "surprised1",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Sounds like a target practice to me.",
+				text: "dialogue.jevil.susie2",
 				character: "sus",
 				mood: "happy",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* UEE HEE HEE!<wait=0.2> SHARK-TO-SHARK!<wait=0.2> I WOULDN'T HAVE IT ANY OTHER WAY!",
+				text: "dialogue.jevil.jevil6",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* BOUNCING, SPINNING, WINNING! LET THE GAME BEGIN!",
+				text: "dialogue.jevil.jevil7",
 				character: "jok",
 				mood: "",
 				delay: 0.025 + (1 / 30)

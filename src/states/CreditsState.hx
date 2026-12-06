@@ -6,6 +6,7 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import ui.MenuNav;
 import ui.UIHelper;
+import utils.TranslationService;
 
 class CreditsState extends FlxState
 {
@@ -16,27 +17,22 @@ class CreditsState extends FlxState
 		super.create();
 		bgColor = FlxColor.BLACK;
 
-		var title = UIHelper.createTitle("CREDITS");
+		var title = UIHelper.createTitle(TranslationService.get("credits.title"));
 		add(title);
 
-		addCenteredLine("Determination font by Lucca Cedro", 92, 16, FlxColor.WHITE);
+		addCenteredLine(TranslationService.get("credits.font"), 92, 16, FlxColor.WHITE);
 
 		addCenteredLine(
-			"'Before the Story' arranged by PlayfulPiano\n"
-			+ "'Faint Glow' arranged by TheFuriousNightFury\n"
-			+ "Any other music credits listed on Bandcamp!\n"
-			+ "(lmk if i missed anything!)",
+			TranslationService.get("credits.music"),
 			138, 16, FlxColor.WHITE
 		);
 
-		addCenteredLine("Most assets taken from The Spriters Resource", 242, 16, FlxColor.WHITE);
+		addCenteredLine(TranslationService.get("credits.assets"), 242, 16, FlxColor.WHITE);
 
-		addCenteredLine("Made for the 'So Bad It's Good' Jam 2026", 286, 16, FlxColor.WHITE);
+		addCenteredLine(TranslationService.get("credits.jam"), 286, 16, FlxColor.WHITE);
 
 		var disclaimer = new FlxText(16, 344, FlxG.width - 32,
-			"GAMMAGLYPH is a game by OmgRod and is not affiliated with, endorsed by, or associated with\n"
-			+ "DELTARUNE by Toby Fox.\n\n"
-			+ "Also watch out for spoilers!",
+			TranslationService.get("title.disclaimer"),
 			12
 		);
 		UIHelper.stylePixelText(disclaimer);

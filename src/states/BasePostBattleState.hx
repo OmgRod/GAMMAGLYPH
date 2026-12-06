@@ -6,6 +6,7 @@ import flixel.FlxState;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
+import utils.TranslationService;
 
 class BasePostBattleState extends FlxState
 {
@@ -47,11 +48,11 @@ class BasePostBattleState extends FlxState
 		var cx:Float = FlxG.width * 0.5;
 		var cy:Float = FlxG.height * 0.5;
 
-		retryBtn = new TextButton(0, cy + 50, "RETRY", 24, UIHelper.FONT, onRetryClicked);
+		retryBtn = new TextButton(0, cy + 50, TranslationService.get("post_battle.retry"), 24, UIHelper.FONT, onRetryClicked);
 		retryBtn.x = cx - (retryBtn.width * 0.5);
 		add(retryBtn);
 
-		quitBtn = new TextButton(0, retryBtn.y + retryBtn.height + 20, "QUIT", 24, UIHelper.FONT, onQuitClicked);
+		quitBtn = new TextButton(0, retryBtn.y + retryBtn.height + 20, TranslationService.get("post_battle.quit"), 24, UIHelper.FONT, onQuitClicked);
 		quitBtn.x = cx - (quitBtn.width * 0.5);
 		add(quitBtn);
 

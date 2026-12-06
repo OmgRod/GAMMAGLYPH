@@ -5,6 +5,7 @@ import battle.FightData;
 import flixel.FlxG;
 import states.BattleState;
 import ui.SpeechBubble.BubbleSize;
+import utils.TranslationService;
 
 class KingFight extends BaseFight
 {
@@ -43,7 +44,7 @@ class KingFight extends BaseFight
 
 		if (attackId == "impossible")
 		{
-			text = "NO MORE ROUNDS. NO MORE TURNS. PERISH!";
+			text = TranslationService.get("boss.king.impossible");
 			size = MEDIUM;
 		}
 		else
@@ -51,34 +52,37 @@ class KingFight extends BaseFight
 			switch (state.roundCount)
 			{
 				case 1:
-					text = "Behold my true, un-placeholder form!";
+					text = TranslationService.get("boss.king.round1");
 					size = MEDIUM;
 				case 2:
-					text = "Do you still find me amusing, Lightners?!";
+					text = TranslationService.get("boss.king.round2");
 					size = SMALL;
 				case 3:
-					text = "No more technical difficulties. Only destruction!";
+					text = TranslationService.get("boss.king.round3");
 					size = LARGE;
 				case 4:
-					text = "I will crush you into literal pixels!";
+					text = TranslationService.get("boss.king.round4");
 					size = MEDIUM;
 				case 5:
-					text = "Quiet! Your dialogue cannot save you now!";
+					text = TranslationService.get("boss.king.round5");
 					size = MEDIUM;
 				case 6:
-					text = "Why do you refuse to kneel?!";
+					text = TranslationService.get("boss.king.round6");
 					size = SMALL;
 				case 7:
-					text = "I am the King of this world! You are NOTHING!";
+					text = TranslationService.get("boss.king.round7");
 					size = MEDIUM;
 				case 8:
-					text = "Enough of this stalling! FALL!";
+					text = TranslationService.get("boss.king.round8");
 					size = SMALL;
 				case 9:
-					text = "I will tear your SOUL to pieces!";
+					text = TranslationService.get("boss.king.round9");
 					size = SMALL;
 				default:
-					var pool = ["PERISH!", "Bow before the King!"];
+					var pool = [
+						TranslationService.get("boss.king.default1"),
+						TranslationService.get("boss.king.default2")
+					];
 					text = pool[FlxG.random.int(0, pool.length - 1)];
 					size = TINY;
 			}

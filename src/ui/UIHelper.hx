@@ -5,6 +5,7 @@ import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.util.FlxAxes;
 import flixel.util.FlxColor;
+import utils.TranslationService;
 
 class UIHelper
 {
@@ -23,7 +24,7 @@ class UIHelper
 
 	public static function createBackButton(y:Float = 410, ?onClick:() -> Void, size:Int = 18):TextButton
 	{
-		var btn = new TextButton(0, 0, "Back", size, FONT, () -> {
+		var btn = new TextButton(0, 0, TranslationService.get("ui.back"), size, FONT, () -> {
 			playSelect();
 			if (onClick != null)
 			{

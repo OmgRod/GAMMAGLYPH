@@ -12,6 +12,7 @@ import flixel.util.FlxTimer;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
+import utils.TranslationService;
 import utils.GameData;
 
 class PauseSubState extends FlxSubState
@@ -45,14 +46,14 @@ class PauseSubState extends FlxSubState
 			FlxG.sound.music.pause();
 		}
 
-		var titleText = new FlxText(0, 100, 0, "PAUSED", 32);
+		var titleText = new FlxText(0, 100, 0, TranslationService.get("pause.title"), 32);
 		UIHelper.stylePixelText(titleText);
 		titleText.color = FlxColor.WHITE;
 		titleText.setBorderStyle(SHADOW, FlxColor.BLACK, 3);
 		titleText.screenCenter(FlxAxes.X);
 		add(titleText);
 
-		var continueBtn = new TextButton(0, 185, "Continue", 20, UIHelper.FONT, () -> {
+		var continueBtn = new TextButton(0, 185, TranslationService.get("pause.continue"), 20, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			closePause();
 		});
@@ -66,7 +67,7 @@ class PauseSubState extends FlxSubState
 
 		if (isBattle)
 		{
-			var restartBtn = new TextButton(0, 240, "Restart", 20, UIHelper.FONT, () -> {
+			var restartBtn = new TextButton(0, 240, TranslationService.get("pause.restart"), 20, UIHelper.FONT, () -> {
 				UIHelper.playSelect();
 				restartBattle();
 			});
@@ -79,7 +80,7 @@ class PauseSubState extends FlxSubState
 			quitY = 240;
 		}
 
-		var quitBtn = new TextButton(0, quitY, "Quit", 20, UIHelper.FONT, () -> {
+		var quitBtn = new TextButton(0, quitY, TranslationService.get("pause.quit"), 20, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			quitToFightSelect();
 		});
@@ -88,7 +89,7 @@ class PauseSubState extends FlxSubState
 		_nav.addButton(quitBtn);
 
 		#if debug
-		var debugBtn = new TextButton(0, quitY + 55, "Debug Menu", 20, UIHelper.FONT, () -> {
+		var debugBtn = new TextButton(0, quitY + 55, TranslationService.get("pause.debug_menu"), 20, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			openSubState(new DebugMenuSubState());
 		});

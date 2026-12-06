@@ -12,6 +12,7 @@
 - [DESKTOP] Added full Discord RPC support
 - [ANDROID] Added Google Play Games integration (for whenever the Google Play version releases)
 - Added a new web release of the game (stable + nightly available)
+- Added in-game translation support
 
 ### CHANGES
 

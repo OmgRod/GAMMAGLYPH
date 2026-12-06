@@ -40,6 +40,11 @@ class DebugSettings
 			if (!showFlixelDebugger)
 				FlxG.debugger.visible = false;
 		});
+		FlxG.signals.postUpdate.add(function()
+		{
+			if (!showFlixelDebugger && FlxG.debugger.visible)
+				FlxG.debugger.visible = false;
+		});
 		#end
 	}
 

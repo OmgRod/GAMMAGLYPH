@@ -10,6 +10,7 @@ import ui.TextButton;
 import ui.UIHelper;
 import utils.GameData;
 import utils.DebugSettings;
+import utils.TranslationService;
 
 typedef BossEntry = {
 	var id:String;
@@ -60,31 +61,31 @@ class FightSelectState extends FlxState
 		var row1:Array<BossEntry> = [
 			{
 				id: "king",
-				label: "King",
+				label: "boss.name.king",
 				spoiler: false,
 				onSelect: () -> setupFight("pre-king", 90)
 			},
 			{
 				id: "queen",
-				label: "Queen",
+				label: "boss.name.queen",
 				spoiler: false,
 				onSelect: () -> setupFight("queen", 90)
 			},
 			{
 				id: "tenna",
-				label: "Tenna",
+				label: "boss.name.tenna",
 				spoiler: false,
 				onSelect: () -> setupFight("tenna", 160)
 			},
 			{
 				id: "jackenstein",
-				label: "Jackenstein",
+				label: "boss.name.jackenstein",
 				spoiler: true,
 				onSelect: () -> playFail()
 			},
 			{
 				id: "flowery",
-				label: "Flowery",
+				label: "boss.name.flowery",
 				spoiler: true,
 				onSelect: () -> playFail()
 			}
@@ -94,13 +95,13 @@ class FightSelectState extends FlxState
 		{
 			row1.push({
 				id: "ch6-boss",
-				label: "CH6 Boss",
+				label: "boss.name.ch6_boss",
 				spoiler: true,
 				onSelect: () -> playFail()
 			});
 			row1.push({
 				id: "ch7-boss",
-				label: "CH7 Boss",
+				label: "boss.name.ch7_boss",
 				spoiler: true,
 				onSelect: () -> playFail()
 			});
@@ -109,31 +110,31 @@ class FightSelectState extends FlxState
 		var row2:Array<BossEntry> = [
 			{
 				id: "jevil",
-				label: "Jevil",
+				label: "boss.name.jevil",
 				spoiler: false,
 				onSelect: () -> setupFight("jevil", 90)
 			},
 			{
 				id: "spamton",
-				label: "Spamton\nNEO",
+				label: "boss.name.spamton",
 				spoiler: false,
 				onSelect: () -> setupFight("spamton", 160)
 			},
 			{
 				id: "knight",
-				label: "The Roaring\nKnight",
+				label: "boss.name.knight",
 				spoiler: false,
 				onSelect: () -> setupFight("knight", 160)
 			},
 			{
 				id: "gerson",
-				label: "Old Man\nGerson",
+				label: "boss.name.gerson",
 				spoiler: true,
 				onSelect: () -> playFail()
 			},
 			{
 				id: "pink",
-				label: "Pink",
+				label: "boss.name.pink",
 				spoiler: true,
 				onSelect: () -> playFail()
 			}
@@ -143,13 +144,13 @@ class FightSelectState extends FlxState
 		{
 			row2.push({
 				id: "ch6-secret",
-				label: "CH6 Secret Boss",
+				label: "boss.name.ch6_secret",
 				spoiler: true,
 				onSelect: () -> playFail()
 			});
 			row2.push({
 				id: "ch7-secret",
-				label: "CH7 Secret Boss",
+				label: "boss.name.ch7_secret",
 				spoiler: true,
 				onSelect: () -> playFail()
 			});
@@ -179,10 +180,10 @@ class FightSelectState extends FlxState
 			var wins = GameData.getBossWins(prev.id);
 			if (wins >= 1)
 				return { unlocked: true, reason: "" };
-			var reqName = StringTools.replace(prev.label, "\n", " ");
+			var reqName = StringTools.replace(TranslationService.get(prev.label), "\n", " ");
 			return {
 				unlocked: false,
-				reason: '* To unlock this fight, defeat $reqName 1 time!'
+				reason: TranslationService.get("fight_select.unlock_main", [reqName])
 			};
 		}
 		else
@@ -194,10 +195,10 @@ class FightSelectState extends FlxState
 				if (wins >= 3)
 					return { unlocked: true, reason: "" };
 				var normalUnlocked = isBossUnlocked(index, row1, false).unlocked;
-				var reqName = normalUnlocked ? StringTools.replace(normalBoss.label, "\n", " ") : 'the Chapter ${index + 1} boss';
+				var reqName = normalUnlocked ? StringTools.replace(TranslationService.get(normalBoss.label), "\n", " ") : TranslationService.get("fight_select.chapter_boss", [index + 1]);
 				return {
 					unlocked: false,
-					reason: '* To unlock this secret fight, defeat $reqName 3 times! ($wins/3)'
+					reason: TranslationService.get("fight_select.unlock_secret", [reqName, wins])
 				};
 			}
 			return { unlocked: true, reason: "" };
@@ -225,7 +226,7 @@ class FightSelectState extends FlxState
 			var centerX:Float = startX + (i * spacing);
 			var origIndex = entries.indexOf(entry);
 			var unlockInfo = isBossUnlocked(origIndex, row1, isSecretRow);
-			var displayLabel = unlockInfo.unlocked ? entry.label : "???";
+			var displayLabel = unlockInfo.unlocked ? TranslationService.get(entry.label) : "???";
 			var clickAction = unlockInfo.unlocked ? entry.onSelect : () -> {
 				UIHelper.playSelect();
 				dialogueBox.start([{ text: unlockInfo.reason }]);

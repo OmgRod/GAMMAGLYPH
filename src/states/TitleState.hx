@@ -10,6 +10,7 @@ import ui.DialogueBox;
 import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
+import utils.TranslationService;
 import utils.GameData;
 
 class TitleState extends FlxState
@@ -52,9 +53,7 @@ class TitleState extends FlxState
 		add(foreground);
 
 		var disclaimer = new flixel.text.FlxText(16, 384, FlxG.width - 32,
-			"GAMMAGLYPH is a game by OmgRod and is not affiliated with, endorsed by, or associated with\n"
-			+ "DELTARUNE by Toby Fox.\n\n"
-			+ "Also watch out for spoilers!",
+			TranslationService.get("title.disclaimer"),
 			12
 		);
 		UIHelper.stylePixelText(disclaimer);
@@ -76,7 +75,7 @@ class TitleState extends FlxState
 		{
 			dialogueBox.start([
 				{
-					text: "* Your save data has been cleared.",
+					text: "title.data_cleared",
 					delay: 0.025 + (1 / 30)
 				}
 			]);
@@ -89,28 +88,28 @@ class TitleState extends FlxState
 
 		var items:Array<{label:String, callback:() -> Void, ?enabled:Bool}> = [
 			{
-				label: "Choose Your Fight",
+				label: TranslationService.get("title.choose_fight"),
 				callback: () -> {
 					UIHelper.playSelect();
 					FlxG.switchState(() -> new FightSelectState());
 				}
 			},
 			{
-				label: "Settings",
+				label: TranslationService.get("title.settings"),
 				callback: () -> {
 					UIHelper.playSelect();
 					FlxG.switchState(() -> new SettingsState());
 				}
 			},
 			{
-				label: "Credits",
+				label: TranslationService.get("title.credits"),
 				callback: () -> {
 					UIHelper.playSelect();
 					FlxG.switchState(() -> new CreditsState());
 				}
 			},
 			{
-				label: "Achievements",
+				label: TranslationService.get("title.achievements"),
 				callback: () -> {
 					UIHelper.playSelect();
 					FlxG.switchState(() -> new AchievementsState());
@@ -118,7 +117,7 @@ class TitleState extends FlxState
 			},
 			#if NEWGROUNDS_ON
 			{
-				label: "Leaderboard",
+				label: TranslationService.get("title.leaderboard"),
 				callback: () -> {
 					UIHelper.playSelect();
 					FlxG.switchState(() -> new LeaderboardState());
@@ -127,7 +126,7 @@ class TitleState extends FlxState
 			#end
 			#if debug
 			{
-				label: "Debug Menu",
+				label: TranslationService.get("title.debug_menu"),
 				callback: () -> {
 					UIHelper.playSelect();
 					openSubState(new DebugMenuSubState());
@@ -135,7 +134,7 @@ class TitleState extends FlxState
 			},
 			#end
 			{
-				label: secretUnlocked ? "test_room_donotclick" : "???",
+				label: secretUnlocked ? TranslationService.get("title.secret_room") : "???",
 				callback: () -> {
 					if (secretUnlocked)
 					{
@@ -164,7 +163,7 @@ class TitleState extends FlxState
 			},
 			#if desktop
 			{
-				label: "Quit",
+				label: TranslationService.get("title.quit"),
 				callback: () -> {
 					openfl.system.System.exit(0);
 				}
@@ -172,7 +171,7 @@ class TitleState extends FlxState
 			#end
 			#if (html5 && WEB_HOSTED)
 			{
-				label: #if NIGHTLY "Switch to Stable" #else "Switch to Nightly" #end,
+				label: #if NIGHTLY TranslationService.get("title.switch_stable") #else TranslationService.get("title.switch_nightly") #end,
 				callback: () -> {
 					#if NIGHTLY
 					js.Browser.window.location.href = "../";
@@ -212,12 +211,12 @@ class TitleState extends FlxState
 		var appVersion:String = openfl.Lib.application.meta.get("version");
 		var versionString:String = "v" + (appVersion != null ? appVersion : "Unknown Version");
 		#if NEWGROUNDS_ON
-		versionString += "\n(Newgrounds Edition)";
+		versionString += "\n" + TranslationService.get("title.edition.newgrounds");
 		#elseif (html5 && WEB_HOSTED)
 		#if NIGHTLY
-		versionString += "\n(Nightly Edition)";
+		versionString += "\n" + TranslationService.get("title.edition.nightly");
 		#else
-		versionString += "\n(Standard Edition)";
+		versionString += "\n" + TranslationService.get("title.edition.standard");
 		#end
 		#end
 

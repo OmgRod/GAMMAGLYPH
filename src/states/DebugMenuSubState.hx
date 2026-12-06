@@ -3,6 +3,7 @@ package states;
 import flixel.FlxG;
 import ui.TextButton;
 import utils.DebugSettings;
+import utils.TranslationService;
 
 private typedef DebugOption =
 {
@@ -18,7 +19,7 @@ class DebugMenuSubState extends PopupSubState
 
 	public function new()
 	{
-		super("DEBUG MENU", 500, 440);
+		super(TranslationService.get("debug.title"), 500, 440);
 	}
 
 	override public function create():Void
@@ -27,27 +28,27 @@ class DebugMenuSubState extends PopupSubState
 
 		options = [
 			{
-				label: "Debug Map",
+				label: TranslationService.get("debug.debug_map"),
 				getter: () -> DebugSettings.debugMap,
 				setter: v -> DebugSettings.debugMap = v
 			},
 			{
-				label: "Mobile HUD",
+				label: TranslationService.get("debug.mobile_hud"),
 				getter: () -> DebugSettings.mobileHud,
 				setter: v -> DebugSettings.mobileHud = v
 			},
 			{
-				label: "Preview Bosses",
+				label: TranslationService.get("debug.preview_bosses"),
 				getter: () -> DebugSettings.previewBosses,
 				setter: v -> DebugSettings.previewBosses = v
 			},
 			{
-				label: "Disable Progression",
+				label: TranslationService.get("debug.disable_progression"),
 				getter: () -> DebugSettings.disableProgression,
 				setter: v -> DebugSettings.disableProgression = v
 			},
 			{
-				label: "Show Hitboxes",
+				label: TranslationService.get("debug.show_hitboxes"),
 				getter: () -> DebugSettings.showHitboxes,
 				setter: v -> {
 					DebugSettings.showHitboxes = v;
@@ -57,17 +58,17 @@ class DebugMenuSubState extends PopupSubState
 				}
 			},
 			{
-				label: "God Mode",
+				label: TranslationService.get("debug.god_mode"),
 				getter: () -> DebugSettings.godMode,
 				setter: v -> DebugSettings.godMode = v
 			},
 			{
-				label: "Noclip",
+				label: TranslationService.get("debug.noclip"),
 				getter: () -> DebugSettings.noclip,
 				setter: v -> DebugSettings.noclip = v
 			},
 			{
-				label: "Flixel Debugger",
+				label: TranslationService.get("debug.flixel_debugger"),
 				getter: () -> DebugSettings.showFlixelDebugger,
 				setter: v -> {
 					DebugSettings.showFlixelDebugger = v;
@@ -84,7 +85,7 @@ class DebugMenuSubState extends PopupSubState
 			optionButtons.push(btn);
 		}
 
-		addPopupButton("Back", startY + (options.length * 38) + 12, 20, () -> closePopup());
+		addPopupButton(TranslationService.get("ui.back"), startY + (options.length * 38) + 12, 20, () -> closePopup());
 
 		refreshButtons();
 		finalizePopup();

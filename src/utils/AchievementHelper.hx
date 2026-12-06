@@ -17,74 +17,74 @@ class AchievementHelper
 		"dog" => {
 			id: "dog",
 			medalId: 91216,
-			name: "It's a [[SECRET]]...",
-			description: "You discovered the dog room."
+			name: "achievement.dog.name",
+			description: "achievement.dog.desc"
 		},
 		"king" => {
 			id: "king",
 			medalId: 91217,
-			name: "Royal Flush",
-			description: "You defeated King"
+			name: "achievement.king.name",
+			description: "achievement.king.desc"
 		},
 		"jevil" => {
 			id: "jevil",
 			medalId: 91218,
-			name: "Chaos, Chaos!",
-			description: "You defeated Jevil"
+			name: "achievement.jevil.name",
+			description: "achievement.jevil.desc"
 		},
 		"queen" => {
 			id: "queen",
 			medalId: 91291,
-			name: "Potassium Deficient No More",
-			description: "You defeated Queen"
+			name: "achievement.queen.name",
+			description: "achievement.queen.desc"
 		},
 		"flowery" => {
 			id: "flowery",
 			medalId: 94777,
-			name: "All According to Plant",
-			description: "You defeated Flowery"
+			name: "achievement.flowery.name",
+			description: "achievement.flowery.desc"
 		},
 		"gerson" => {
 			id: "gerson",
 			medalId: 94778,
-			name: "Gya ha ha!",
-			description: "You defeated Old Man Gerson"
+			name: "achievement.gerson.name",
+			description: "achievement.gerson.desc"
 		},
 		"jackenstein" => {
 			id: "jackenstein",
 			medalId: 94779,
-			name: "Your Too Bright",
-			description: "You defeated Jackenstein"
+			name: "achievement.jackenstein.name",
+			description: "achievement.jackenstein.desc"
 		},
 		"knight" => {
 			id: "knight",
 			medalId: 94780,
-			name: "Fountain Sealer",
-			description: "You defeated The Roaring Knight"
+			name: "achievement.knight.name",
+			description: "achievement.knight.desc"
 		},
 		"tenna" => {
 			id: "tenna",
 			medalId: 94781,
-			name: "That's All Folks!",
-			description: "You defeated Tenna"
+			name: "achievement.tenna.name",
+			description: "achievement.tenna.desc"
 		},
 		"pink" => {
 			id: "pink",
 			medalId: 94782,
-			name: "Cutie Revolution",
-			description: "You defeated Pink"
+			name: "achievement.pink.name",
+			description: "achievement.pink.desc"
 		},
 		"spamton" => {
 			id: "spamton",
 			medalId: 94783,
-			name: "Now's Your Chance!",
-			description: "You defeated Spamton NEO"
+			name: "achievement.spamton.name",
+			description: "achievement.spamton.desc"
 		},
 		"hitbox" => {
 			id: "hitbox",
 			medalId: 94824,
-			name: "[[HYPERLINK BLOCKED]]",
-			description: "You walked into a wall and got sent back to spawn."
+			name: "achievement.hitbox.name",
+			description: "achievement.hitbox.desc"
 		}
 	];
 

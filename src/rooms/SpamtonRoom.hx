@@ -134,43 +134,43 @@ class SpamtonRoom extends BaseRoom
 
 		state.dialogueBox.start([
 			{
-				text: "* HEY EVERY      !! IT'S ME!!<br>EVERYBODY'S FAVORITE<wait=0.2> [[Number 1 Rated Salesman1997]]!!",
+				text: "dialogue.spamton.spamton1",
 				character: "sneo",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* ...Uh, Kris.<wait=0.25> Why is this weird little trash guy<br>hanging from the ceiling like a broken piñata?",
+				text: "dialogue.spamton.susie1",
 				character: "sus",
 				mood: "confused",
 				delay: 0.025 + (1 / 30)
 			},
             {
-                text: "* CAREFUL WITH THE [[Trash]] TALK,<wait=0.15> [Purple Lizard]!!<br>THIS IS A [[100% Genuine]]<wait=0.2> [[NEO]] BODY!!",
+                text: "dialogue.spamton.spamton2",
                 character: "sneo",
                 mood: "normal",
                 delay: 0.025 + (1 / 30)
             },
 			{
-				text: "* Um, excuse me, Mr. Spamton?<wait=0.25><br>Those wires look awfully tangled...<wait=0.2> are you sure that's safe?",
+				text: "dialogue.spamton.ralsei1",
 				character: "ral",
 				mood: "scared",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* SAFE?!<wait=0.2> KID, I'M PRACTICALLY<wait=0.15> [[Unlimited Bandwidth]]!!<br>WATCH ME FLY!!<wait=0.25> ...JUST AS SOON AS I<wait=0.2> [[Unstick]] MY SHOE!!",
+				text: "dialogue.spamton.spamton3",
 				character: "sneo",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
             {
-                text: "* Yeah, alright, I've seen enough.<wait=0.2><br>Let's knock this guy off his strings!",
+                text: "dialogue.spamton.susie2",
                 character: "sus",
                 mood: "angry",
                 delay: 0.025 + (1 / 30)
             },
             {
-                text: "* NOW'S YOUR CHANCE TO BE A<wait=0.2> [[BIG SHOT]]!!<br>[[Hyperlink Blocked.]]",
+                text: "dialogue.spamton.spamton4",
                 character: "sneo",
                 mood: "normal",
                 delay: 0.025 + (1 / 30)

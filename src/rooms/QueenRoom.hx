@@ -135,55 +135,55 @@ class QueenRoom extends BaseRoom
 
 		state.dialogueBox.start([
 			{
-				text: "* Greetings Little Lightners",
+				text: "dialogue.queen.queen1",
 				character: "q",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* I Have Prepared A 100% Organic Free-Range Ass-Kicking",
+				text: "dialogue.queen.queen2",
 				character: "q",
 				mood: "smug",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Hell yeah!<wait=0.2> Finally,<wait=0.05> some good food!",
+				text: "dialogue.queen.susie1",
 				character: "sus",
 				mood: "crazy",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Wait,<wait=0.05> Susie,<wait=0.05> I don't think she means literal food...",
+				text: "dialogue.queen.ralsei1",
 				character: "ral",
 				mood: "scared",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Um, Queen?<wait=0.2> Is an 'ass-kicking' really certified organic?",
+				text: "dialogue.queen.ralsei2",
 				character: "ral",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Yes",
+				text: "dialogue.queen.queen3",
 				character: "q",
 				mood: "bro",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* It Is High In Fiber And Low In Your Chances Of Survival",
+				text: "dialogue.queen.queen4",
 				character: "q",
 				mood: "happy",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Whatever!<wait=0.2> Bring it on,<wait=0.05> space scale!",
+				text: "dialogue.queen.susie2",
 				character: "sus",
 				mood: "angry",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* LMAO",
+				text: "dialogue.queen.queen5",
 				character: "q",
 				mood: "lmao",
 				delay: 0.025 + (1 / 30)

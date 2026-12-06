@@ -5,6 +5,7 @@ import battle.FightData;
 import flixel.FlxG;
 import states.BattleState;
 import ui.SpeechBubble.BubbleSize;
+import utils.TranslationService;
 
 class QueenFight extends BaseFight
 {
@@ -43,7 +44,7 @@ class QueenFight extends BaseFight
 
 		if (attackId == "impossible")
 		{
-			text = "But I've Been: Secretly Downloading My Ultimate Move The Whole Time";
+			text = TranslationService.get("boss.queen.impossible");
 			size = SMALL;
 		}
 		else
@@ -51,37 +52,37 @@ class QueenFight extends BaseFight
 			switch (state.roundCount)
 			{
 				case 1:
-					text = "You Are Just In Time To Witness My World Domination";
+					text = TranslationService.get("boss.queen.round1");
 					size = MEDIUM;
 				case 2:
-					text = "Not Bad You Foolish Children";
+					text = TranslationService.get("boss.queen.round2");
 					size = SMALL;
 				case 3:
-					text = "But No Matter How Long This Battle Drags On";
+					text = TranslationService.get("boss.queen.round3");
 					size = MEDIUM;
 				case 4:
-					text = "I Can Simply Make Another Barrier Using My: Drink";
+					text = TranslationService.get("boss.queen.round4");
 					size = MEDIUM;
 				case 5:
-					text = "Bottoms Up";
+					text = TranslationService.get("boss.queen.round5");
 					size = TINY;
 				case 6:
-					text = "Wait A Second";
+					text = TranslationService.get("boss.queen.round6");
 					size = SMALL;
 				case 7:
-					text = "Hey Chat Does Anyone Know What Happened To That Stuff";
+					text = TranslationService.get("boss.queen.round7");
 					size = MEDIUM;
 				case 8:
-					text = "What The";
+					text = TranslationService.get("boss.queen.round8");
 					size = TINY;
 				case 9:
-					text = "What Are You Doing";
+					text = TranslationService.get("boss.queen.round9");
 					size = MEDIUM;
 				default:
 					var pool = [
-                        "(Regal Laughter)",
-                        "Perish Under My Bosom Or Whatever",
-                        "I'm Computer"
+                        TranslationService.get("boss.queen.default1"),
+                        TranslationService.get("boss.queen.default2"),
+                        TranslationService.get("boss.queen.default3")
                     ];
                     var rand = FlxG.random.int(0, pool.length - 1);
 					text = pool[rand];

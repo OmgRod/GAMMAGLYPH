@@ -10,6 +10,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import openfl.utils.Assets;
 import utils.Cursor;
+import utils.TranslationService;
 
 typedef DialogueLine = {
 	var text:String;
@@ -85,6 +86,16 @@ class DialogueBox extends FlxGroup
 
 	public function start(lines:Array<DialogueLine>, ?onComplete:() -> Void):Void
 	{
+		startInternal(lines, onComplete, true);
+	}
+
+	public function startWithoutTranslation(lines:Array<DialogueLine>, ?onComplete:() -> Void):Void
+	{
+		startInternal(lines, onComplete, false);
+	}
+
+	private function startInternal(lines:Array<DialogueLine>, ?onComplete:() -> Void, translate:Bool):Void
+	{
 		if (lines == null || lines.length == 0)
 		{
 			if (onComplete != null)
@@ -92,7 +103,14 @@ class DialogueBox extends FlxGroup
 			return;
 		}
 
-		this.queue = lines.copy();
+		this.queue = [
+			for (line in lines)
+				{
+					text: translate ? TranslationService.get(line.text) : line.text,
+					character: line.character,
+					delay: line.delay
+				}
+		];
 		this.onComplete = onComplete;
 		this.isActive = true;
 		isAnyOpen = true;
@@ -226,11 +244,19 @@ class DialogueBox extends FlxGroup
 
 		var hasPortrait:Bool = currentCharacter != "" && currentCharacter != "jok" && currentCharacter != "tenna" && currentCharacter != "sneo";
 		var offsetY:Float = isTop ? -260 : 0;
+		var portraitPath:String = "";
 
 		if (hasPortrait)
 		{
 			var moodStr:String = (line.mood != null && line.mood != "") ? line.mood : "normal";
-			portraitSprite.loadGraphic('assets/costumes/dialog/$currentCharacter-$moodStr.png');
+			portraitPath = 'assets/costumes/dialog/$currentCharacter-$moodStr.png';
+			if (!Assets.exists(portraitPath))
+				hasPortrait = false;
+		}
+
+		if (hasPortrait)
+		{
+			portraitSprite.loadGraphic(portraitPath);
 			portraitSprite.updateHitbox();
 			portraitSprite.x = 100 - (portraitSprite.width / 2);
 			portraitSprite.y = (365 + offsetY) - (portraitSprite.height / 2);

@@ -5,6 +5,7 @@ import battle.FightData;
 import flixel.FlxG;
 import states.BattleState;
 import ui.SpeechBubble.BubbleSize;
+import utils.TranslationService;
 import utils.GameData;
 
 class SpamtonFight extends BaseFight
@@ -89,7 +90,7 @@ class SpamtonFight extends BaseFight
 
 		if (attackId == "impossible")
 		{
-			text = "IT'S TIME TO MAKE A VERY [Special] DEAL!!";
+			text = TranslationService.get("boss.spamton.impossible");
 			size = MEDIUM;
 		}
 		else
@@ -97,34 +98,37 @@ class SpamtonFight extends BaseFight
 			switch (state.roundCount)
 			{
 				case 1:
-					text = "DON'T YOU WANNA BE A [BIG SHOT]?!";
+					text = TranslationService.get("boss.spamton.round1");
 					size = MEDIUM;
 				case 2:
-					text = "CAN A [Little Sponge] DO THIS?";
+					text = TranslationService.get("boss.spamton.round2");
 					size = SMALL;
 				case 3:
-					text = "CAN'T YOU SEE?! THIS BODY IS [200% Pure Freedom]!";
+					text = TranslationService.get("boss.spamton.round3");
 					size = LARGE;
 				case 4:
-					text = "GIVE ME YOUR [HeartShapedObject]!!";
+					text = TranslationService.get("boss.spamton.round4");
 					size = MEDIUM;
 				case 5:
-					text = "STOP SHOOTING!! YOU'RE RUINING THE [Merchandise]!";
+					text = TranslationService.get("boss.spamton.round5");
 					size = MEDIUM;
 				case 6:
-					text = "MY [Strings]!! WHO'S PULLING MY [Strings]?!";
+					text = TranslationService.get("boss.spamton.round6");
 					size = SMALL;
 				case 7:
-					text = "I'M NOT A [Puppet] ANYMORE! I'M A [Real Boy]!";
+					text = TranslationService.get("boss.spamton.round7");
 					size = MEDIUM;
 				case 8:
-					text = "[Hyperlink Blocked.]";
+					text = TranslationService.get("boss.spamton.round8");
 					size = SMALL;
 				case 9:
-					text = "IT BURNS!! OW! STOP! HELP ME! IT BURNS!!";
+					text = TranslationService.get("boss.spamton.round9");
 					size = SMALL;
 				default:
-					var pool = ["[[BIG SHOT]]!!", "BUY! BUY! BUY!"];
+					var pool = [
+						TranslationService.get("boss.spamton.default1"),
+						TranslationService.get("boss.spamton.default2")
+					];
 					text = pool[FlxG.random.int(0, pool.length - 1)];
 					size = TINY;
 			}

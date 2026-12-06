@@ -11,6 +11,7 @@ import openfl.text.TextFieldAutoSize;
 import openfl.text.TextFormat;
 import openfl.utils.Assets;
 import utils.AchievementHelper;
+import utils.TranslationService;
 
 private enum ToastPhase
 {
@@ -52,9 +53,9 @@ class MedalToastOverlay extends Sprite
 		if (medalName == null || medalName == "")
 		{
 			#if NEWGROUNDS_ON
-			medalName = "Medal Unlocked!";
+			medalName = TranslationService.get("medal.unlocked_ng");
 			#else
-			medalName = "Achievement Unlocked!";
+			medalName = TranslationService.get("medal.unlocked");
 			#end
 		}
 		if (medalDescription == null)
@@ -84,7 +85,7 @@ class MedalToastOverlay extends Sprite
 			}
 		}
 
-		show(achievementName, achievementDescription, iconDisp);
+		show(TranslationService.get(achievementName), TranslationService.get(achievementDescription), iconDisp);
 	}
     
 	public static function showMedal(medalId:Int, medalName:String, medalDescription:String):Void

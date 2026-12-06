@@ -12,6 +12,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import utils.Cursor;
 import utils.GameData;
+import utils.TranslationService;
 
 class SpinWheel extends FlxGroup
 {
@@ -28,6 +29,17 @@ class SpinWheel extends FlxGroup
 		"SOUL INVERSION",
 		"PANIC HEAL",
 		"MAGNETIC SOUL"
+	];
+
+	private static final SEGMENT_KEYS:Array<String> = [
+		"wheel.wedge.sabotage_heal",
+		"wheel.wedge.time_dilation",
+		"wheel.wedge.bullet_hell_extreme",
+		"wheel.wedge.button_shuffle",
+		"wheel.wedge.critical_strike",
+		"wheel.wedge.soul_inversion",
+		"wheel.wedge.panic_heal",
+		"wheel.wedge.magnetic_soul"
 	];
 
 	private var wheelSprite:FlxSprite;
@@ -228,7 +240,7 @@ class SpinWheel extends FlxGroup
 
 		var descriptionLine:String = applySliceEffect(winningIndex);
 
-		showResultBanner(SEGMENTS[winningIndex - 1], descriptionLine);
+		showResultBanner(TranslationService.get(SEGMENT_KEYS[winningIndex - 1]), descriptionLine);
 
 		FlxG.sound.play("assets/sounds/wheelWin.ogg");
 
@@ -296,11 +308,11 @@ class SpinWheel extends FlxGroup
 				var healAmt = Math.round(GameData.originalBossHealth / 5);
 				GameData.enemyHealth += healAmt;
 				GameData.playerLostDamage = true;
-				return 'Healed boss by ${healAmt} HP.';
+				return TranslationService.get("wheel.result.sabotage_heal", [healAmt]);
 
 			case 2:
 				GameData.attackNerfed = true;
-				return "Next attack nerfed.";
+				return TranslationService.get("wheel.result.time_dilation");
 
 			case 3:
 				GameData.attackOnHold = true;
@@ -310,7 +322,7 @@ class SpinWheel extends FlxGroup
 					if (onSendAttack != null)
 						onSendAttack(IMPOSSIBLE);
 				});
-				return "Shipping an IMPOSSIBLE attack!";
+				return TranslationService.get("wheel.result.bullet_hell_extreme");
 
 			case 4:
 				GameData.attackOnHold = true;
@@ -320,26 +332,26 @@ class SpinWheel extends FlxGroup
 					if (onSendAttack != null)
 						onSendAttack(RANDOM_BUTTONS);
 				});
-				return "Shows helpful buttons across the screen.";
+				return TranslationService.get("wheel.result.button_shuffle");
 
 			case 5:
 				var dmgAmt = Math.round(GameData.originalBossHealth / 5);
 				GameData.enemyHealth -= dmgAmt;
 				if (onTriggerBossHurt != null) onTriggerBossHurt();
 				if (onCheckBattleEnd != null) onCheckBattleEnd();
-				return 'Dealt ${dmgAmt} HP against enemy.';
+				return TranslationService.get("wheel.result.critical_strike", [dmgAmt]);
 
 			case 6:
 				GameData.invertControls = true;
-				return "Controls inverted for the next attack.";
+				return TranslationService.get("wheel.result.soul_inversion");
 
 			case 7:
 				GameData.playerHealth = Math.min(GameData.maxPlayerHealth, GameData.playerHealth + 30);
-				return "Healed player by 30 HP.";
+				return TranslationService.get("wheel.result.panic_heal");
 
 			case 8:
 				GameData.magneticSoul = true;
-				return "Haven't shipped this one yet... :(";
+				return TranslationService.get("wheel.result.magnetic_soul");
 
 			default:
 				return "";

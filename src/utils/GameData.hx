@@ -52,6 +52,7 @@ class GameData
 	public static var wins(get, set):Int;
 	public static var spoilersAllowed(get, set):Bool;
 	public static var dogUnlocked(get, set):Bool;
+	public static var lang(get, set):String;
 
 	public static function initSave():Void
 	{
@@ -63,6 +64,7 @@ class GameData
 		if (FlxG.save.data.dogUnlocked == null) FlxG.save.data.dogUnlocked = false;
 		if (FlxG.save.data.bossWins == null) FlxG.save.data.bossWins = {};
 		if (FlxG.save.data.achievements == null) FlxG.save.data.achievements = [];
+		if (FlxG.save.data.lang == null) FlxG.save.data.lang = "en-US";
 		#if NEWGROUNDS_ON
 		if (FlxG.save.data.activeCloudSlot == null) FlxG.save.data.activeCloudSlot = 0;
 		#end
@@ -81,6 +83,7 @@ class GameData
 		FlxG.save.data.dogUnlocked = false;
 		FlxG.save.data.bossWins = {};
 		FlxG.save.data.achievements = [];
+		FlxG.save.data.lang = "en-US";
 		#if NEWGROUNDS_ON
 		FlxG.save.data.activeCloudSlot = 0;
 		#end
@@ -222,6 +225,18 @@ class GameData
 	private static inline function set_dogUnlocked(value:Bool):Bool
 	{
 		FlxG.save.data.dogUnlocked = value;
+		FlxG.save.flush();
+		return value;
+	}
+
+	private static inline function get_lang():String
+	{
+		return (FlxG.save.data.lang != null) ? FlxG.save.data.lang : "en-US";
+	}
+
+	private static inline function set_lang(value:String):String
+	{
+		FlxG.save.data.lang = value;
 		FlxG.save.flush();
 		return value;
 	}

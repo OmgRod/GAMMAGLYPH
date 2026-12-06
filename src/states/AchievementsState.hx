@@ -13,6 +13,7 @@ import ui.UIHelper;
 import utils.AchievementHelper;
 import utils.DebugSettings;
 import utils.GameData;
+import utils.TranslationService;
 
 class AchievementsState extends FlxState
 {
@@ -49,7 +50,7 @@ class AchievementsState extends FlxState
 		bg.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		add(bg);
 
-		var title = new FlxText(0, 14, FlxG.width, "ACHIEVEMENTS", 32);
+		var title = new FlxText(0, 14, FlxG.width, TranslationService.get("achievements.title"), 32);
 		title.color = FlxColor.YELLOW;
 		title.alignment = FlxTextAlign.CENTER;
 		UIHelper.stylePixelText(title);
@@ -62,7 +63,7 @@ class AchievementsState extends FlxState
 				unlockedCount++;
 		}
 
-		var counter = new FlxText(0, 50, FlxG.width, 'Unlocked: $unlockedCount / ${ORDERED_IDS.length}', 14);
+		var counter = new FlxText(0, 50, FlxG.width, TranslationService.get("achievements.counter", [unlockedCount, ORDERED_IDS.length]), 14);
 		counter.color = FlxColor.WHITE;
 		counter.alignment = FlxTextAlign.CENTER;
 		UIHelper.stylePixelText(counter);
@@ -154,16 +155,16 @@ class AchievementsState extends FlxState
 			var textX = cellX + iconSize + 10;
 			var textW = colWidth - iconSize - 20;
 
-			var nameStr = hidden ? "???" : def.name;
-			var descStr = def.description;
+			var nameStr = hidden ? "???" : TranslationService.get(def.name);
+			var descStr = TranslationService.get(def.description);
 			if (hidden)
 			{
 				if (isSecret)
-					descStr = "Secret achievement";
+					descStr = TranslationService.get("achievements.secret_desc");
 				else if (bossLock.isSecretBoss)
-					descStr = "You haven't unlocked this secret boss yet.";
+					descStr = TranslationService.get("achievements.locked_secret_boss");
 				else
-					descStr = "You haven't unlocked this boss yet.";
+					descStr = TranslationService.get("achievements.locked_boss");
 			}
 
 			var nameText = new FlxText(textX, cellY + 2, textW, nameStr, 13);
@@ -181,7 +182,7 @@ class AchievementsState extends FlxState
 
 		if (totalPages > 1)
 		{
-			var prevBtn = new TextButton(40, 410, "< PREV", 16, UIHelper.FONT, () -> {
+			var prevBtn = new TextButton(40, 410, TranslationService.get("achievements.prev"), 16, UIHelper.FONT, () -> {
 				_currentPage = (_currentPage - 1 + totalPages) % totalPages;
 				buildPage();
 			});
@@ -195,14 +196,14 @@ class AchievementsState extends FlxState
 
 		if (totalPages > 1)
 		{
-			var nextBtn = new TextButton(FlxG.width - 150, 410, "NEXT >", 16, UIHelper.FONT, () -> {
+			var nextBtn = new TextButton(FlxG.width - 150, 410, TranslationService.get("achievements.next"), 16, UIHelper.FONT, () -> {
 				_currentPage = (_currentPage + 1) % totalPages;
 				buildPage();
 			});
 			_pageGroup.add(nextBtn);
 			_nav.addButton(nextBtn);
 
-			var pageText = new FlxText(0, 452, FlxG.width, 'Page ${_currentPage + 1} / $totalPages', 12);
+			var pageText = new FlxText(0, 452, FlxG.width, TranslationService.get("achievements.page", [_currentPage + 1, totalPages]), 12);
 			pageText.color = 0xFFAAAAAA;
 			pageText.alignment = FlxTextAlign.CENTER;
 			UIHelper.stylePixelText(pageText);

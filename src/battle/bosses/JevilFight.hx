@@ -6,6 +6,7 @@ import flixel.FlxG;
 import openfl.utils.Assets;
 import states.BattleState;
 import ui.SpeechBubble.BubbleSize;
+import utils.TranslationService;
 
 class JevilFight extends BaseFight
 {
@@ -52,7 +53,7 @@ class JevilFight extends BaseFight
 		if (attackId == "impossible")
 		{
 			playVoice(SOUND_CHAOS);
-			text = "NO MORE TURNS! NO MORE GAMES! DIE, DIE!";
+			text = TranslationService.get("boss.jevil.impossible");
 			size = SMALL;
 		}
 		else
@@ -61,38 +62,38 @@ class JevilFight extends BaseFight
 			{
 				case 1:
 					playVoice(SOUND_CHAOS);
-					text = "CHAOS, CHAOS, CATCH ME IF YOU CAN!";
+					text = TranslationService.get("boss.jevil.round1");
 					size = MEDIUM;
 				case 2:
-					text = "SHALL WE PLAY THE RING-AROUND?";
+					text = TranslationService.get("boss.jevil.round2");
 					size = SMALL;
 				case 3:
-					text = "MY HEARTS GO OUT TO ALL YOU SINNERS!";
+					text = TranslationService.get("boss.jevil.round3");
 					size = MEDIUM;
 				case 4:
-					text = "PIIP PIIP, LET'S RIDE THE CAROUSEL GAME.";
+					text = TranslationService.get("boss.jevil.round4");
 					size = MEDIUM;
 				case 5:
-					text = "HEE HEE, HAVING FUN!? JOIN THE CLUB!";
+					text = TranslationService.get("boss.jevil.round5");
 					size = MEDIUM;
 				case 6:
 					playVoice(SOUND_ANYTHING);
-					text = "HEARTS, DIAMONDS, I CAN DO ANYTHING!";
+					text = TranslationService.get("boss.jevil.round6");
 					size = SMALL;
 				case 7:
-					text = "WHO KEEPS SPINNING THE WORLD AROUND?";
+					text = TranslationService.get("boss.jevil.round7");
 					size = MEDIUM;
 				case 8:
-					text = "YOU KIDS ARE REALLY KEEPING UP!";
+					text = TranslationService.get("boss.jevil.round8");
 					size = SMALL;
 				case 9:
-					text = "NU-HA!! I NEVER HAD SUCH FUN, FUN!!";
+					text = TranslationService.get("boss.jevil.round9");
 					size = MEDIUM;
 				default:
 					var pool = [
-						"CHAOS, CHAOS!",
-						"I CAN DO ANYTHING!",
-						"BYE BYE!"
+						TranslationService.get("boss.jevil.default1"),
+						TranslationService.get("boss.jevil.default2"),
+						TranslationService.get("boss.jevil.default3")
 					];
 					var rand = FlxG.random.int(0, pool.length - 1);
 					text = pool[rand];

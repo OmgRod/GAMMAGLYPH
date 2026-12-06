@@ -9,6 +9,7 @@ import ui.MenuNav;
 import ui.TextButton;
 import ui.UIHelper;
 import utils.GameData;
+import utils.TranslationService;
 
 class SettingsState extends FlxState
 {
@@ -36,7 +37,7 @@ class SettingsState extends FlxState
 		spoilersBtn.y = 170 - (spoilersBtn.height / 2);
 		add(spoilersBtn);
 
-		var statsBtn = new TextButton(0, 0, "Open Stats Menu", 16, UIHelper.FONT, () -> {
+		var statsBtn = new TextButton(0, 0, TranslationService.get("settings.open_stats"), 16, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			FlxG.switchState(() -> new StatsState());
 		});
@@ -45,7 +46,7 @@ class SettingsState extends FlxState
 		add(statsBtn);
 
 		#if NEWGROUNDS_ON
-		var cloudBtn = new TextButton(0, 0, "Cloud Saves (NG)", 16, UIHelper.FONT, () -> {
+		var cloudBtn = new TextButton(0, 0, TranslationService.get("settings.cloud_saves"), 16, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			FlxG.switchState(() -> new CloudSaveState());
 		});
@@ -54,12 +55,12 @@ class SettingsState extends FlxState
 		add(cloudBtn);
 		#end
 
-		resetBtn = new TextButton(0, 0, "Reset Player Data", 16, UIHelper.FONT, () -> {
+		resetBtn = new TextButton(0, 0, TranslationService.get("settings.reset_data"), 16, UIHelper.FONT, () -> {
 			UIHelper.playSelect();
 			if (!resetConfirm)
 			{
 				resetConfirm = true;
-				resetBtn.text = "Are you sure?";
+				resetBtn.text = TranslationService.get("settings.reset_confirm");
 				resetBtn.screenCenter(FlxAxes.X);
 			}
 			else
@@ -75,7 +76,15 @@ class SettingsState extends FlxState
 		resetBtn.y = 275 - (resetBtn.height / 2);
 		add(resetBtn);
 
-		var backBtn = UIHelper.createBackButton(340, () -> FlxG.switchState(() -> new TitleState()));
+		var langBtn = new TextButton(0, 0, TranslationService.get("settings.language"), 16, UIHelper.FONT, () -> {
+			UIHelper.playSelect();
+			FlxG.switchState(() -> new LanguageState());
+		});
+		langBtn.screenCenter(FlxAxes.X);
+		langBtn.y = 310 - (langBtn.height / 2);
+		add(langBtn);
+
+		var backBtn = UIHelper.createBackButton(355, () -> FlxG.switchState(() -> new TitleState()));
 		add(backBtn);
 
 		_nav = new MenuNav(() -> FlxG.switchState(() -> new TitleState()));
@@ -85,6 +94,7 @@ class SettingsState extends FlxState
 		#end
 		_nav.addButton(statsBtn);
 		_nav.addButton(resetBtn);
+		_nav.addButton(langBtn);
 		_nav.addButton(backBtn);
 		_nav.setFocus(0);
 	}
@@ -103,6 +113,6 @@ class SettingsState extends FlxState
 
 	private static inline function getSpoilersLabel(allowed:Bool):String
 	{
-		return allowed ? "SPOILERS: On" : "SPOILERS: Off";
+		return allowed ? TranslationService.get("settings.spoilers_on") : TranslationService.get("settings.spoilers_off");
 	}
 }

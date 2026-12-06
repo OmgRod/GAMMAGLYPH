@@ -46,13 +46,13 @@ class PreKingRoom extends BaseRoom
 
 		state.dialogueBox.start([
 			{
-				text: "* Kris,<wait=0.3> we have finally reached the top!",
+				text: "dialogue.pre_king.ralsei1",
 				character: "ral",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Beyond this point lies King...<wait=0.4> a foe of pure terror!",
+				text: "dialogue.pre_king.ralsei2",
 				character: "ral",
 				mood: "normal",
 				delay: 0.025 + (1 / 30)
@@ -76,13 +76,13 @@ class PreKingRoom extends BaseRoom
 					{
 						state.dialogueBox.start([
 							{
-								text: "* ...Wait,<wait=0.2> why is his intro sprite just a giant red question mark?",
+								text: "dialogue.pre_king.ralsei3",
 								character: "ral",
 								mood: "surprised1",
 								delay: 0.03 + (1 / 30)
 							},
 							{
-								text: "* Ummm...<wait=0.3> please pretend he looks intimidating!<wait=0.5><br>Here he comes!",
+								text: "dialogue.pre_king.ralsei4",
 								character: "ral",
 								mood: "surprised2",
 								delay: 0.025 + (1 / 30)
@@ -137,55 +137,55 @@ class PreKingRoom extends BaseRoom
 	{
 		state.dialogueBox.start([
 			{
-				text: '* So... you must be the so-called<wait=0.5> "LIGHTERS"<wait=0.2>..?',
+				text: "dialogue.pre_king.king1",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* ...",
+				text: "dialogue.pre_king.king2",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Do not look at me like that.",
+				text: "dialogue.pre_king.king3",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Yes, I am a giant red question mark.",
+				text: "dialogue.pre_king.king4",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* It is a... <wait=0.3> very intimidating fashion statement in the Dark World!",
+				text: "dialogue.pre_king.king5",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* ...What do you mean it looks like a placeholder?!",
+				text: "dialogue.pre_king.king6",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* Well..-",
+				text: "dialogue.pre_king.ralsei5",
 				character: "sus",
 				mood: "happy",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* SILENCE!",
+				text: "dialogue.pre_king.king7",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)
 			},
 			{
-				text: "* I WILL SHOW YOU JUST HOW GENUINE MY TERROR IS!",
+				text: "dialogue.pre_king.king8",
 				character: "king",
 				mood: "q",
 				delay: 0.025 + (1 / 30)

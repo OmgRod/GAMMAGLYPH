@@ -7,6 +7,7 @@ import states.CreditsState;
 import states.TitleState;
 import states.FightSelectState;
 import states.SettingsState;
+import states.LanguageState;
 import states.StatsState;
 #if NEWGROUNDS_ON
 import states.LeaderboardState;
@@ -52,6 +53,7 @@ class MusicManager
 			|| Std.isOfType(state, SettingsState)
 			|| Std.isOfType(state, StatsState)
 			|| Std.isOfType(state, FightSelectState)
+			|| Std.isOfType(state, LanguageState)
 			#if NEWGROUNDS_ON
 			|| Std.isOfType(state, LeaderboardState)
 			|| Std.isOfType(state, CloudSaveState)
