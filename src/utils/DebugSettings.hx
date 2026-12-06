@@ -47,7 +47,7 @@ class DebugSettings
 	{
 		#if debug
 		FlxG.debugger.visible = showFlixelDebugger;
-		FlxG.debugger.toggleKeys = showFlixelDebugger ? [GRAVEACCENT, F2] : [];
+		FlxG.debugger.toggleKeys = [];
 		#end
 	}
 

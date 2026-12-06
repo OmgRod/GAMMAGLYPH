@@ -33,7 +33,7 @@ class CreditsState extends FlxState
 
 		addCenteredLine("Made for the 'So Bad It's Good' Jam 2026", 286, 16, FlxColor.WHITE);
 
-		var disclaimer = new FlxText(80, 344, FlxG.width - 160,
+		var disclaimer = new FlxText(16, 344, FlxG.width - 32,
 			"GAMMAGLYPH is a game by OmgRod and is not affiliated with, endorsed by, or associated with\n"
 			+ "DELTARUNE by Toby Fox.\n\n"
 			+ "Also watch out for spoilers!",

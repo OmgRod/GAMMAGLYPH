@@ -3,6 +3,7 @@ package battle;
 import battle.FightData;
 import battle.bosses.JevilFight;
 import battle.bosses.KingFight;
+import battle.bosses.KnightFight;
 import battle.bosses.QueenFight;
 import battle.bosses.SpamtonFight;
 import battle.bosses.TennaFight;
@@ -19,6 +20,7 @@ class FightRegistry
 			case "queen": new QueenFight();
 			case "spamton": new SpamtonFight();
 			case "tenna": new TennaFight();
+			case "knight": new KnightFight();
 			default: new KingFight();
 		}
 	}

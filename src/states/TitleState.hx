@@ -48,7 +48,7 @@ class TitleState extends FlxState
 		foreground.scale.set(0.75, 0.75);
 		foreground.updateHitbox();
 		foreground.screenCenter(X);
-		foreground.y = 36;
+		foreground.y = 48;
 		add(foreground);
 
 		var disclaimer = new flixel.text.FlxText(16, 384, FlxG.width - 32,
@@ -184,8 +184,11 @@ class TitleState extends FlxState
 			#end
 		];
 
-		var startY:Float = 180;
 		var spacing:Float = 28;
+		var totalHeight:Float = (items.length - 1) * spacing + 20;
+		var topBound:Float = foreground.y + foreground.height;
+		var bottomBound:Float = 384;
+		var startY:Float = topBound + ((bottomBound - topBound) - totalHeight) * 0.5;
 
 		_nav = new MenuNav();
 		for (i in 0...items.length)

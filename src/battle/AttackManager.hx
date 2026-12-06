@@ -166,6 +166,10 @@ class AttackManager extends FlxBasic
 				powerOfNEOUses++;
 				runPowerOfNEO(powerOfNEOUses);
 
+			case "knight-stars", "tracking-swords", "box-splitter", "sword-tunnel", "rotating-slash":
+				maxDrainWait = 0;
+				spawningFinished = true;
+
 			default:
 				runDiamondVertical(10.0, true);
 		}
