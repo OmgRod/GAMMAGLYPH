@@ -174,3 +174,13 @@ jobs:
           platform: macos
           version: ${{ github.event.inputs.tag_name || github.event.issue.title }}
           external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-macos.zip
+
+      - name: Publish Linux
+        uses: OmgRod/Storefront@main
+        with:
+          storefront-url: ${{ secrets.STOREFRONT_URL }}
+          api-key: ${{ secrets.STOREFRONT_API_KEY }}
+          app-slug: gammaglyph
+          platform: linux
+          version: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-linux.zip
