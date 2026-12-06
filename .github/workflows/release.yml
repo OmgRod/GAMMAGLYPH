@@ -93,6 +93,11 @@ jobs:
           sed -i "s/GAMMAGLYPH\.js/GAMMAGLYPH.js?v=${{ github.sha }}/g" pages_site/index.html
           sed -i "s/manifest\/default\.json/manifest\/default.json?v=${{ github.sha }}/g" pages_site/index.html
 
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages_site/
+
       - name: Persist to gh-pages branch
         run: |
           cd pages_site
@@ -106,11 +111,6 @@ jobs:
           git add -A
           git commit -m "Update stable web build (${{ github.event.issue.title }})" || exit 0
           git push -u origin HEAD:gh-pages
-
-      - name: Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: pages_site/
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
