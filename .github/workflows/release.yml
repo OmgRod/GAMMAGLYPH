@@ -3,16 +3,27 @@ name: Release GAMMAGLYPH
 on:
   issues:
     types: [labeled]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag / version (e.g. v1.0.0)'
+        required: true
+        type: string
+      release_notes:
+        description: 'Release notes / description'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   build:
-    if: github.event.label.name == 'release'
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'release'
     uses: ./.github/workflows/build.yml
     secrets: inherit
 
   release:
     name: Create GitHub Release
-    if: github.event.label.name == 'release'
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'release'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -44,12 +55,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.issue.title }}
-          name: ${{ github.event.issue.title }}
-          body: ${{ github.event.issue.body }}
+          tag_name: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          name: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          body: ${{ github.event.inputs.release_notes || github.event.issue.body }}
           files: release-files/*
 
       - name: Close Release Issue
+        if: github.event_name == 'issues'
         uses: actions/github-script@v7
         with:
           script: |
@@ -109,8 +121,56 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Update stable web build (${{ github.event.issue.title }})" || exit 0
+          git commit -m "Update stable web build (${{ github.event.inputs.tag_name || github.event.issue.title }})" || exit 0
           git push -u origin HEAD:gh-pages
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
+
+  publish-storefront:
+    name: Publish to Storefront
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish iOS
+        uses: OmgRod/Storefront@main
+        with:
+          storefront-url: ${{ secrets.STOREFRONT_URL }}
+          api-key: ${{ secrets.STOREFRONT_API_KEY }}
+          app-slug: gammaglyph
+          platform: ios
+          version: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph.ipa
+          min-os-version: "16.0"
+          description: ${{ github.event.inputs.release_notes || github.event.issue.body }}
+
+      - name: Publish Android
+        uses: OmgRod/Storefront@main
+        with:
+          storefront-url: ${{ secrets.STOREFRONT_URL }}
+          api-key: ${{ secrets.STOREFRONT_API_KEY }}
+          app-slug: gammaglyph
+          platform: android
+          version: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-signed.apk
+          description: ${{ github.event.inputs.release_notes || github.event.issue.body }}
+
+      - name: Publish Windows
+        uses: OmgRod/Storefront@main
+        with:
+          storefront-url: ${{ secrets.STOREFRONT_URL }}
+          api-key: ${{ secrets.STOREFRONT_API_KEY }}
+          app-slug: gammaglyph
+          platform: windows
+          version: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-windows.zip
+
+      - name: Publish macOS
+        uses: OmgRod/Storefront@main
+        with:
+          storefront-url: ${{ secrets.STOREFRONT_URL }}
+          api-key: ${{ secrets.STOREFRONT_API_KEY }}
+          app-slug: gammaglyph
+          platform: macos
+          version: ${{ github.event.inputs.tag_name || github.event.issue.title }}
+          external-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.event.issue.title }}/gammaglyph-macos.zip
