@@ -254,6 +254,11 @@
   "secret_locked_3": "...",
   "settings": {
     "cloud_saves": "Cloud Saves (NG)",
+    "fps_counter_off": "FPS Counter: Off",
+    "fps_counter_on": "FPS Counter: On",
+    "fps_target": "FPS Target: {0}",
+    "fps_unlocker_off": "FPS Unlocker: Off",
+    "fps_unlocker_on": "FPS Unlocker: On",
     "language": "Language",
     "open_stats": "Open Stats Menu",
     "reset_confirm": "Are you sure?",

@@ -13,7 +13,7 @@
 	<icon path="assets/icons/icon1920.png" />
 	<icon path="assets/icons/ouya.png" width="732" height="412" />
 	
-	<window width="640" height="480" fps="30" background="#000000" hardware="true" vsync="false" />
+	<window width="640" height="480" fps="120" background="#000000" hardware="true" vsync="false" />
 	
 	<window if="html5" resizable="true" />
 	

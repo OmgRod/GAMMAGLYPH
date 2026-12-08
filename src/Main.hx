@@ -19,13 +19,22 @@ class Main extends Sprite
 	{
 		super();
 
-		addChild(new FlxGame(640, 480, SplashState, 30, 30, false));
+		GameData.initSave();
+		#if debug
+		DebugSettings.loadFromSave();
+		#end
+
+		var targetFps = GameData.targetFps > 0 ? GameData.targetFps : 30;
+		FlxG.updateFramerate = targetFps;
+		FlxG.drawFramerate = targetFps;
+
+		addChild(new FlxGame(640, 480, SplashState, 240, 240, false));
 		MusicManager.init();
 		Cursor.init();
+		utils.FpsCounter.init();
 
 		FlxG.autoPause = true;
 
-		initSaveData();
 		initNewgrounds();
 		initDiscordRPC();
 		initGooglePlayGames();

@@ -52,6 +52,8 @@ class GameData
 	public static var wins(get, set):Int;
 	public static var spoilersAllowed(get, set):Bool;
 	public static var dogUnlocked(get, set):Bool;
+	public static var targetFps(get, set):Int;
+	public static var fpsCounter(get, set):Bool;
 	public static var lang(get, set):String;
 
 	public static function initSave():Void
@@ -62,6 +64,8 @@ class GameData
 		if (FlxG.save.data.wins == null) FlxG.save.data.wins = 0;
 		if (FlxG.save.data.spoilersAllowed == null) FlxG.save.data.spoilersAllowed = false;
 		if (FlxG.save.data.dogUnlocked == null) FlxG.save.data.dogUnlocked = false;
+		if (FlxG.save.data.targetFps == null) FlxG.save.data.targetFps = 30;
+		if (FlxG.save.data.fpsCounter == null) FlxG.save.data.fpsCounter = false;
 		if (FlxG.save.data.bossWins == null) FlxG.save.data.bossWins = {};
 		if (FlxG.save.data.achievements == null) FlxG.save.data.achievements = [];
 		if (FlxG.save.data.lang == null) FlxG.save.data.lang = "en-US";
@@ -81,6 +85,8 @@ class GameData
 		FlxG.save.data.wins = 0;
 		FlxG.save.data.spoilersAllowed = false;
 		FlxG.save.data.dogUnlocked = false;
+		FlxG.save.data.targetFps = 30;
+		FlxG.save.data.fpsCounter = false;
 		FlxG.save.data.bossWins = {};
 		FlxG.save.data.achievements = [];
 		FlxG.save.data.lang = "en-US";
@@ -225,6 +231,30 @@ class GameData
 	private static inline function set_dogUnlocked(value:Bool):Bool
 	{
 		FlxG.save.data.dogUnlocked = value;
+		FlxG.save.flush();
+		return value;
+	}
+
+	private static inline function get_targetFps():Int
+	{
+		return (FlxG.save.data.targetFps != null) ? FlxG.save.data.targetFps : 30;
+	}
+
+	private static inline function set_targetFps(value:Int):Int
+	{
+		FlxG.save.data.targetFps = value;
+		FlxG.save.flush();
+		return value;
+	}
+
+	private static inline function get_fpsCounter():Bool
+	{
+		return (FlxG.save.data.fpsCounter != null) ? FlxG.save.data.fpsCounter : false;
+	}
+
+	private static inline function set_fpsCounter(value:Bool):Bool
+	{
+		FlxG.save.data.fpsCounter = value;
 		FlxG.save.flush();
 		return value;
 	}
